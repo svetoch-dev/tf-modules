@@ -2,6 +2,21 @@
 
 Read the [repository guide](../AGENTS.md) and its shared Rod context first. Then load only the affected family guide and child instructions. This file owns common module design; family guides own provider-specific wiring and limitations.
 
+## Module families
+
+| Path | Role and callers | Where to read next |
+|---|---|---|
+| `modules/rod/` | Environment compositions that supply defaults to provider and domain modules | [Rod compositions](rod/AGENTS.md) |
+| `modules/gcp/` | GCP resources and capability composition for direct callers and Rod | [GCP](gcp/AGENTS.md) |
+| `modules/yc/` | Yandex Cloud resources and capability composition for direct callers and Rod | [YC](yc/AGENTS.md) |
+| `modules/secrets/` | Secret import and delivery interfaces | [Secrets](secrets/AGENTS.md) |
+| `modules/k8s/` | Kubernetes resources | [Kubernetes](k8s/AGENTS.md) |
+| `modules/cloudflare/` | DNS, Pages, and token configuration | [Cloudflare](cloudflare/AGENTS.md) |
+| `modules/github/` | GitHub repository configuration | [GitHub](github/AGENTS.md) |
+| `modules/gitlab/` | GitLab repository configuration | [GitLab](gitlab/AGENTS.md) |
+| `modules/mongodb_atlas/` | Atlas project resources | [Atlas](mongodb_atlas/AGENTS.md) |
+| `modules/postgres/` | Database and role modules called separately | [PostgreSQL](postgres/AGENTS.md) |
+
 ## Structure and responsibilities
 
 ```text

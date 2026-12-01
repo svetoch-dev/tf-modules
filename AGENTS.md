@@ -10,27 +10,12 @@ This repository provides reusable Terraform modules. Provider and domain modules
 
 ## Repository map
 
-```text
-consuming repository
-└─ tf-modules [you are here]
-   └─ modules — common module architecture and authoring rules
-      ├─ rod — compositions and environment defaults
-      └─ <family> — resource modules and provider or domain compositions
-```
+Start with the consumer's selected module ref. Follow the affected module's `source` declarations and read the relevant guides from parent to child. Include callers when changing an interface.
 
-Start here even from a nested directory. Resolve the consumer's module ref. For module work, read [modules/AGENTS.md](modules/AGENTS.md), then the affected family guide below and any instructions along the affected child path. Load only the relevant implementation and callers; an interface change also requires checking its consumers.
-
-| Task | Context to load |
-|---|---|
-| Rod defaults or overrides | [Rod compositions](modules/rod/AGENTS.md) |
-| GCP resources or provider wiring | [GCP](modules/gcp/AGENTS.md) |
-| Yandex Cloud resources or IAM | [YC](modules/yc/AGENTS.md) |
-| Secrets import or delivery | [Secrets](modules/secrets/AGENTS.md) |
-| Kubernetes resources | [Kubernetes](modules/k8s/AGENTS.md) |
-| Cloudflare DNS, Pages, or tokens | [Cloudflare](modules/cloudflare/AGENTS.md) |
-| Repository configuration | [GitHub](modules/github/AGENTS.md) or [GitLab](modules/gitlab/AGENTS.md) |
-| MongoDB Atlas | [Atlas](modules/mongodb_atlas/AGENTS.md) |
-| PostgreSQL databases or roles | [PostgreSQL](modules/postgres/AGENTS.md) |
+| Path | Inputs | Outputs and consumers | Where to read next |
+|---|---|---|---|
+| `modules/` | Arguments from Terraform roots or parent modules, plus provider configuration | Resource implementations and outputs for callers. Contains `rod/` compositions and provider or domain module families. | [Module layout, family index, and authoring rules](modules/AGENTS.md) |
+| `MODULE.bazel`, `tools/macros/` | Terraform toolchain and source files from module BUILD packages | The `tf_test()` macro defines local format and backend-disabled validation targets for module packages. | [Toolchain](MODULE.bazel), [Check macro](tools/macros/tf.bzl) |
 
 ## Local rules
 
