@@ -17,7 +17,7 @@ The aggregate accepts shared context and selected capabilities. A capability mod
 
 For example, [YC](yc/) selects networks, [network](yc/network/) connects VPC/routes/subnets, and [VPC](yc/network/vpc/) implements the VPC resource.
 
-Consumers can call any suitable level directly. Use [Rod](rod/AGENTS.md) when the template's naming, defaults, environment roles, and cross-domain wiring are required; it calls general provider/domain modules. Keep product settings in the consumer, following the root guide's `terraform.tfvars[.json]` and application-wrapper paths.
+Consumers can call any suitable level directly. Use [Rod](rod/AGENTS.md) when the template's naming, defaults, environment roles, and cross-domain wiring are required; it calls general provider/domain modules. Keep product settings in the consumer, following the root guide's `terraform.tfvars[.json]` wiring.
 
 The same file responsibilities apply at each level. Existing naming variants such as `inputs.tf`, `outputs.tf`, and split implementation files retain these roles.
 

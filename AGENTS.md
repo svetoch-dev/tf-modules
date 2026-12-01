@@ -2,7 +2,7 @@
 
 ## Shared Rod context
 
-Before work, read the shared [AGENTS.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/AGENTS.md), [map.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/map.md), and [repositories.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/repositories.md) on the temporary `rod-docs` branch `docs/rep-7-context-map`. Verify the ref before using a local copy. Report unavailable instructions and pause work that depends on them. Read a relevant shared skill at the same ref when available.
+Before work, read the [shared rules](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/shared-rules.md), [map.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/map.md), and [repositories.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/repositories.md) on the temporary `rod-docs` branch `docs/rep-7-context-map`. Verify the ref before using a local copy. Report unavailable instructions and pause work that depends on them. Read a relevant shared skill at the same ref when available.
 
 ## Purpose
 
@@ -11,7 +11,7 @@ This repository provides reusable Terraform modules. Provider and domain modules
 ## Repository map
 
 ```text
-rod / consuming repository
+consuming repository
 └─ tf-modules [you are here]
    └─ modules — common module architecture and authoring rules
       ├─ rod — compositions and environment defaults
@@ -35,7 +35,6 @@ Start here even from a nested directory. Resolve the consumer's module ref. For 
 ## Local rules
 
 - Trace the consumer's `terraform.tfvars` or `terraform.tfvars.json` wiring. In Rod Bazel consumers, `MODULE.bazel` loads the repository's `terraform.tfvars.json` via `load_file.json` and passes it to `bazel-lib` via `override_repo`. The Terraform root's `BUILD.bazel` calls the pinned `tf()` macro to generate `main.tf`, `tf_variables.tf`, and the root's `terraform.tfvars.json`. Follow declarations for shared and environment inputs, including backend settings. Keep values in the consumer.
-- Trace changes through callers. When a consumer uses an application wrapper, follow its `*-app_variables.tf` declarations through the environment root and local wrapper to the pinned shared modules. Check the wrapper interface alongside the shared module. Keep product details in the consuming repository.
 - Keep credentials, state, plan contents, and values of sensitive outputs out of source, logs, and AI context. Trace dependencies using declarations and follow shared environment rules for plans, state access, and deployment.
 - For a provider update, follow the existing entries in the affected `CHANGELOG_<FAMILY>.md` and record the version change there. When preparing a release, choose the next tag from the version sequence in the relevant changelog. Link family releases from [`CHANGELOG.md`](CHANGELOG.md) as in existing entries.
 
