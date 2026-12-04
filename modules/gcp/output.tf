@@ -53,7 +53,8 @@ output "cloudsql_postgres" {
 }
 
 output "redis" {
-  value = module.redis
+  value     = module.redis
+  sensitive = true
 }
 
 output "cloudrun_services" {
