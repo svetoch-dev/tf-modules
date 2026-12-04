@@ -1,6 +1,14 @@
 # gcp-v3.0.0-alpha
 
+## gcp-v3.0.0-alpha-1.8
+
+Features:
+* `memorystore_redis` 
+  * extend module with all settable attributes
+  * add README.md
+
 ## gcp-v3.0.0-alpha-1.7
+
 Features:
 * `recaptcha` new module for enterprise recaptcha
 

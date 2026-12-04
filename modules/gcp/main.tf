@@ -288,13 +288,31 @@ module "redis" {
     redis_instance_name => redis_instance_obj
     if redis_instance_obj != null
   }
-  name           = each.value.name
-  memory_size_gb = each.value.memory_size_gb
-  redis_configs  = each.value.redis_configs
-  redis_version  = each.value.redis_version
-  tier           = each.value.tier
-  auth_enabled   = try(each.value.auth_enabled, "false")
-  auth_network   = each.value.auth_network
+  name                    = each.value.name
+  memory_size_gb          = each.value.memory_size_gb
+  project_id              = try(each.value.project_id, null)
+  region                  = try(each.value.region, null)
+  location_id             = try(each.value.location_id, null)
+  alternative_location_id = try(each.value.alternative_location_id, null)
+  display_name            = try(each.value.display_name, null)
+  tier                    = each.value.tier
+  redis_version           = each.value.redis_version
+  redis_configs           = try(each.value.redis_configs, null)
+  auth_enabled            = try(each.value.auth_enabled, false)
+  auth_network            = each.value.auth_network
+  authorized_network      = try(each.value.authorized_network, null)
+  connect_mode            = try(each.value.connect_mode, null)
+  reserved_ip_range       = try(each.value.reserved_ip_range, null)
+  secondary_ip_range      = try(each.value.secondary_ip_range, null)
+  transit_encryption_mode = try(each.value.transit_encryption_mode, null)
+  customer_managed_key    = try(each.value.customer_managed_key, null)
+  read_replicas_mode      = try(each.value.read_replicas_mode, null)
+  replica_count           = try(each.value.replica_count, null)
+  labels                  = try(each.value.labels, {})
+  maintenance_version     = try(each.value.maintenance_version, null)
+  maintenance_policy      = try(each.value.maintenance_policy, null)
+  persistence_config      = try(each.value.persistence_config, null)
+  timeouts                = try(each.value.timeouts, null)
 
   depends_on = [
     module.enable_apis,

@@ -10,5 +10,6 @@ output "port" {
 
 output "password" {
   value       = google_redis_instance.redis-instance.auth_string
-  description = "password for redis instance."
+  description = "The Redis AUTH string when AUTH is enabled."
+  sensitive   = true
 }
