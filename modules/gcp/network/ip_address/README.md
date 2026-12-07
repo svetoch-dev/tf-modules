@@ -1,6 +1,6 @@
 # GCP Regional IP Address Submodule
 
-This module manages one regional static address reservation (`google_compute_address`) with Google provider 6.40.0. The parent network module uses `for_each` to reserve one address per `ip_addresses` entry, keyed by address name. [Provider reference](https://registry.terraform.io/providers/hashicorp/google/6.40.0/docs/resources/compute_address)
+This module manages one regional static address reservation (`google_compute_address`).
 
 ## Usage
 
@@ -33,18 +33,22 @@ module "ip_address" {
 | `purpose` | Purpose of the address reservation | `string` | `null` |
 | `subnetwork` | Subnet resource link from which to reserve the address | `string` | `null` |
 | `labels` | Labels on the address reservation | `map(string)` | `null` |
-| `timeouts` | Optional `create`, `update`, and `delete` durations | `object` | `null` |
+| `timeouts` | Timeout overrides for address reservation operations | `object` | `null` |
 
-The `this` output exposes the reservation, including `address` and `self_link`. In the parent network module, Cloud NAT can still reference reservations by name through `nat_gws[].ip_address_names`.
+## Type Details
 
-## Upgrading existing networks
+### `timeouts`
 
-Move each existing address reservation to its new state address before applying this upgrade. This example moves `nat-public-ip` in the `main` network.
+| Field | Type | Required | Description | Example |
+|-------|------|:--------:|-------------|---------|
+| `create` | `string` | no | Timeout for reserving the address | `"30m"` |
+| `update` | `string` | no | Timeout for updating the reservation | `"30m"` |
+| `delete` | `string` | no | Timeout for releasing the reservation | `"30m"` |
 
-```sh
-terraform state mv \
-  'module.network["main"].google_compute_address.ip_addresses["nat-public-ip"]' \
-  'module.network["main"].module.ip_address["nat-public-ip"].google_compute_address.this'
-```
+## Outputs
 
-Use the module prefix and address key shown by `terraform state list`. After the moves, check that `terraform plan` preserves the existing reservations.
+| Name | Description |
+|------|-------------|
+| `this` | The IP address reservation, including `address` and `self_link` |
+
+In the parent network module, Cloud NAT can reference reservations by name through `nat_gws[].ip_address_names`.

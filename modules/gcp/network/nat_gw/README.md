@@ -1,6 +1,6 @@
 # GCP Cloud NAT Gateway Submodule
 
-This module manages one `google_compute_router_nat` on an existing Cloud Router with Google provider 6.40.0. The parent network module calls it with `for_each` over the `nat_gws` map. [Provider reference](https://registry.terraform.io/providers/hashicorp/google/6.40.0/docs/resources/compute_router_nat)
+This module manages one `google_compute_router_nat` on an existing Cloud Router
 
 ## Usage
 
@@ -24,7 +24,7 @@ module "nat_gw" {
 
 | Name | Description | Type | Default |
 |------|-------------|------|---------|
-| `name` | Gateway name. An empty string generates a name with the prefix `cloud-nat-` | `string` | `""` |
+| `name` | Cloud NAT gateway name | `string` | Required |
 | `router_name` | Existing Cloud Router name or self-link | `string` | Required |
 | `project_id` | Project ID. Defaults to the provider project | `string` | `null` |
 | `region` | Region. Defaults to the provider region | `string` | `null` |
@@ -37,7 +37,7 @@ module "nat_gw" {
 | `initial_nat_ips` | Initial external IP address self-links for use with a `RouterNatAddress` resource. Leave `nat_ips` and `drain_nat_ips` empty when setting it | `list(string)` | `null` |
 | `source_subnetwork_ip_ranges_to_nat` | Source subnet selection mode | `string` | `"ALL_SUBNETWORKS_ALL_IP_RANGES"` |
 | `source_subnetwork_ip_ranges_to_nat64` | NAT64 subnet selection mode | `string` | `null` |
-| `subnetworks` | Subnet selections. Each entry takes a subnet self-link as `name`, a set of `source_ip_ranges_to_nat`, and optional `secondary_ip_range_names` | `list(object)` | `[]` |
+| `subnetworks` | IPv4 subnet and source range selections | `list(object)` | `[]` |
 | `nat64_subnetworks` | Subnet self-links for `LIST_OF_IPV6_SUBNETWORKS` | `list(string)` | `[]` |
 | `min_ports_per_vm` | Minimum allocated ports per VM | `number` | `64` |
 | `max_ports_per_vm` | Maximum allocated ports per VM with dynamic port allocation | `number` | `null` |
@@ -45,14 +45,59 @@ module "nat_gw" {
 | `enable_endpoint_independent_mapping` | Enables endpoint-independent mapping | `bool` | `false` |
 | `icmp_idle_timeout_sec`, `udp_idle_timeout_sec` | Idle timeouts in seconds | `number` | `null` |
 | `tcp_established_idle_timeout_sec`, `tcp_transitory_idle_timeout_sec`, `tcp_time_wait_timeout_sec` | TCP timeouts in seconds | `number` | `null` |
-| `log_config` | Logging configuration with `enable` and `filter` fields | `object` | `null` |
-| `rules` | NAT rules with a `rule_number`, CEL `match`, optional `description`, and optional `action` | `list(object)` | `[]` |
-| `timeouts` | Optional `create`, `update`, and `delete` durations | `object` | `null` |
+| `log_config` | Logging configuration | `object` | `null` |
+| `rules` | Rules for translating matching egress traffic | `list(object)` | `[]` |
+| `timeouts` | Timeout overrides for Cloud NAT operations | `object` | `null` |
 
-A rule's `action` accepts `source_nat_active_ips` and `source_nat_drain_ips` for public NAT, or `source_nat_active_ranges` and `source_nat_drain_ranges` for private NAT.
+## Type Details
 
-In the parent network module, `subnetworks[].name` and `nat64_subnetworks` refer to subnet keys in the gateway's region. `ip_address_names` resolves addresses from the network module and combines them with any explicit `nat_ips`. An explicit `log_config` takes precedence over `log_config_enable` and `log_config_filter`.
+### `subnetworks[]`
 
-## Upgrading existing networks
+| Field | Type | Required | Description | Example |
+|-------|------|:--------:|-------------|---------|
+| `name` | `string` | yes | Self-link of the subnet to NAT | `module.subnet.this.self_link` |
+| `source_ip_ranges_to_nat` | `set(string)` | yes | Source ranges to translate. Use `ALL_IP_RANGES`, `PRIMARY_IP_RANGE`, or `LIST_OF_SECONDARY_IP_RANGES` | `["LIST_OF_SECONDARY_IP_RANGES"]` |
+| `secondary_ip_range_names` | `set(string)` | no | Named secondary ranges to translate. The module passes this value directly to the provider. Set it only when `source_ip_ranges_to_nat` includes `LIST_OF_SECONDARY_IP_RANGES` | `["pods"]` |
 
-Existing gateways keep their Terraform addresses, such as `module.network["main"].module.cloud_nats["main-nat"].google_compute_router_nat.main`. The parent `nats` output continues to expose `name`, `nat_ip_allocate_option`, `region`, `router_name`, and the IP addresses resolved from `ip_address_names` in `ips`.
+### `log_config`
+
+| Field | Type | Required | Description | Example |
+|-------|------|:--------:|-------------|---------|
+| `enable` | `bool` | yes | Whether to export Cloud NAT logs | `true` |
+| `filter` | `string` | yes | Events to log. Use `ERRORS_ONLY`, `TRANSLATIONS_ONLY`, or `ALL` | `"ERRORS_ONLY"` |
+
+### `rules[]`
+
+| Field | Type | Required | Description | Example |
+|-------|------|:--------:|-------------|---------|
+| `rule_number` | `number` | yes | Unique number for the rule within the gateway | `100` |
+| `description` | `string` | no | Description of the rule | `"Dedicated egress address"` |
+| `match` | `string` | yes | CEL expression that selects traffic for the rule | `"destination.ip == '203.0.113.10'"` |
+| `action` | `object` | no | Source addresses or ranges applied to matching traffic | `{ source_nat_active_ips = [module.ip_address.this.self_link] }` |
+
+### `rules[].action`
+
+| Field | Type | Required | Description | Example |
+|-------|------|:--------:|-------------|---------|
+| `source_nat_active_ips` | `set(string)` | no | Static external IP address self-links used by a public NAT rule | `[module.ip_address.this.self_link]` |
+| `source_nat_drain_ips` | `set(string)` | no | Previously assigned external IP address self-links to drain during an update | `[module.previous_ip.this.self_link]` |
+| `source_nat_active_ranges` | `set(string)` | no | Self-links of `PRIVATE_NAT` subnets used as source ranges by a private NAT rule | `[module.private_nat_subnet.this.self_link]` |
+| `source_nat_drain_ranges` | `set(string)` | no | Previously active private NAT source range subnet self-links to drain during an update | `[module.previous_private_nat_subnet.this.self_link]` |
+
+### `timeouts`
+
+| Field | Type | Required | Description | Example |
+|-------|------|:--------:|-------------|---------|
+| `create` | `string` | no | Timeout for creating the gateway | `"30m"` |
+| `update` | `string` | no | Timeout for updating the gateway | `"30m"` |
+| `delete` | `string` | no | Timeout for deleting the gateway | `"30m"` |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| `this` | The Cloud NAT gateway resource (`google_compute_router_nat`) |
+| `name` | Cloud NAT gateway name |
+| `nat_ip_allocate_option` | Public NAT IP allocation mode, `AUTO_ONLY` or `MANUAL_ONLY` |
+| `region` | Cloud NAT gateway region |
+| `router_name` | Cloud Router associated with the gateway |

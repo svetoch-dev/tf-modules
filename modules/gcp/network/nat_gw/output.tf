@@ -1,6 +1,11 @@
+output "this" {
+  description = "The Cloud NAT gateway resource"
+  value       = google_compute_router_nat.main
+}
+
 output "name" {
   description = "The name of the Cloud NAT gateway"
-  value       = local.name
+  value       = var.name
 }
 
 output "nat_ip_allocate_option" {

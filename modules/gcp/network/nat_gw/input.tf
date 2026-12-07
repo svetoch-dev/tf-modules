@@ -1,7 +1,6 @@
 variable "name" {
-  description = "The name of the gateway. An empty string generates a name with the cloud-nat- prefix"
+  description = "The name of the Cloud NAT gateway"
   type        = string
-  default     = ""
   nullable    = false
 }
 
@@ -136,7 +135,7 @@ variable "udp_idle_timeout_sec" {
 }
 
 variable "subnetworks" {
-  description = "The subnetworks and source ranges to NAT"
+  description = "The subnetworks and source ranges to NAT. Set secondary_ip_range_names only when source_ip_ranges_to_nat includes LIST_OF_SECONDARY_IP_RANGES."
   type = list(
     object(
       {

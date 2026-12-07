@@ -1,11 +1,4 @@
-resource "random_string" "name_suffix" {
-  length  = 6
-  upper   = false
-  special = false
-}
-
 locals {
-  name = var.name != "" ? var.name : "cloud-nat-${random_string.name_suffix.result}"
   default_nat_ip_allocate_option = var.type == "PRIVATE" ? null : (
     length(var.nat_ips) > 0 || var.initial_nat_ips != null ? "MANUAL_ONLY" : "AUTO_ONLY"
   )
@@ -13,7 +6,7 @@ locals {
 }
 
 resource "google_compute_router_nat" "main" {
-  name                                 = local.name
+  name                                 = var.name
   project                              = var.project_id
   region                               = var.region
   router                               = var.router_name
@@ -41,7 +34,7 @@ resource "google_compute_router_nat" "main" {
     content {
       name                     = subnetwork.value.name
       source_ip_ranges_to_nat  = subnetwork.value.source_ip_ranges_to_nat
-      secondary_ip_range_names = contains(subnetwork.value.source_ip_ranges_to_nat, "LIST_OF_SECONDARY_IP_RANGES") ? subnetwork.value.secondary_ip_range_names : []
+      secondary_ip_range_names = subnetwork.value.secondary_ip_range_names
     }
   }
 
