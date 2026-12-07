@@ -1,0 +1,19 @@
+output "name" {
+  description = "The name of the Cloud NAT gateway"
+  value       = local.name
+}
+
+output "nat_ip_allocate_option" {
+  description = "The public NAT IP allocation mode"
+  value       = local.nat_ip_allocate_option
+}
+
+output "region" {
+  description = "The region of the Cloud NAT gateway"
+  value       = google_compute_router_nat.main.region
+}
+
+output "router_name" {
+  description = "The Cloud Router configured with the gateway"
+  value       = var.router_name
+}

@@ -6,8 +6,7 @@ output "subnets" {
   value = {
     for subnet_name, subnet_obj in var.subnets :
     subnet_name => merge(
-      module.subnets.subnets["${subnet_obj.region}/${subnet_name}"]
-      ,
+      module.subnets["${subnet_obj.region}/${subnet_name}"].this,
       {
         cloudrun_connector = lookup(
           subnet_obj,
@@ -30,7 +29,7 @@ output "nats" {
       {
         "ips" = [
           for ip_name in nat_obj.ip_address_names :
-          google_compute_address.ip_addresses[ip_name].address
+          module.ip_address[ip_name].this.address
         ]
       }
     )
