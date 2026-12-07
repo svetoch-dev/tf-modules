@@ -1,3 +1,6 @@
+# v0.31.0
+[gcp-v3.0.0-alpha-1.9](CHANGELOG_GCP#gcp-v300-alpha)
+
 # v0.30.0
 [gcp-v3.0.0-alpha-1.8](CHANGELOG_GCP#gcp-v300-alpha)
 
