@@ -97,7 +97,3 @@ module "nat_gw" {
 | Name | Description |
 |------|-------------|
 | `this` | The Cloud NAT gateway resource (`google_compute_router_nat`) |
-| `name` | Cloud NAT gateway name |
-| `nat_ip_allocate_option` | Public NAT IP allocation mode, `AUTO_ONLY` or `MANUAL_ONLY` |
-| `region` | Cloud NAT gateway region |
-| `router_name` | Cloud Router associated with the gateway |
