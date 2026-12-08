@@ -1,3 +1,8 @@
+# rod-v0.28.0
+
+Braking Changes:
+* `cloud/gcp` subnet\router\cloud_nat\ip_adress resources tf paths changed
+
 # rod-v0.27.0
 
 Breaking changes:
