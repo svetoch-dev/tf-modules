@@ -1,5 +1,18 @@
 # gcp-v3.0.0-alpha
 
+## gcp-v3.0.0-alpha-1.9
+
+Braking changes:
+* `modules/gcp/network`:
+  * `google_compute_address` has now a saparate module thus tf path has changed
+  * `subnets` module is home made and uses `for_each` on module level to create multiple subnets. Thus the tf path is changed
+
+Features:
+* `modules/gcp/nat_gw` module that creates nat gw
+* `modules/gcp/router` module that creates gcp router
+* `modules/gcp/subnet` module that creates gcp subnet
+* `modules/gcp/ip_address` module that creates `google_compute_address`
+
 ## gcp-v3.0.0-alpha-1.8
 
 Features:
