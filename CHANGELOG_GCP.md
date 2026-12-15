@@ -1,5 +1,13 @@
 # gcp-v3.0.0-alpha
 
+## gcp-v3.0.0-alpha-1.10
+
+Breaking changes:
+* `modules/gcp`: standard Docker repositories use active cleanup by default.
+
+Features:
+* `modules/gcp/gar`: add configurable Artifact Registry cleanup policies and dry-run support.
+
 ## gcp-v3.0.0-alpha-1.9
 
 Braking changes:
