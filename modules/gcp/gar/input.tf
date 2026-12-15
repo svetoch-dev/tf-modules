@@ -67,3 +67,29 @@ variable "remote_repository" {
   })
   default = null
 }
+
+variable "cleanup_policies" {
+  description = "Artifact cleanup policies keyed by policy ID."
+  type = map(object({
+    action = string
+    condition = optional(object({
+      tag_state             = optional(string)
+      tag_prefixes          = optional(list(string))
+      version_name_prefixes = optional(list(string))
+      package_name_prefixes = optional(list(string))
+      older_than            = optional(string)
+      newer_than            = optional(string)
+    }))
+    most_recent_versions = optional(object({
+      package_name_prefixes = optional(list(string))
+      keep_count            = number
+    }))
+  }))
+  default = {}
+}
+
+variable "cleanup_policy_dry_run" {
+  description = "Preview cleanup policies without deleting artifacts."
+  type        = bool
+  default     = false
+}

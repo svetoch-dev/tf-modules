@@ -72,11 +72,40 @@ module "virtual_registry" {
 }
 ```
 
+### Image Retention
+
+```hcl
+module "containers" {
+  source = "git::https://github.com/svetoch-dev/tf-modules.git//modules/gcp/gar?ref=master"
+
+  repository_id = "containers"
+  location      = "europe-west1"
+
+  cleanup_policy_dry_run = true
+  cleanup_policies = {
+    delete-old = {
+      action = "DELETE"
+      condition = {
+        older_than = "30d"
+      }
+    }
+    keep-recent = {
+      action = "KEEP"
+      most_recent_versions = {
+        keep_count = 10
+      }
+    }
+  }
+}
+```
+
+This example previews cleanup. The `KEEP` rule protects the 10 most recent versions of each image. The `DELETE` rule selects other versions once they are older than 30 days. Set `cleanup_policy_dry_run = false` to enable deletion.
+
 ## Requirements
 
 | Name | Version |
 |------|---------|
-| terraform | >= 0.13 |
+| terraform | >= 1.3 for optional object attributes |
 | google | 6.40.0 |
 | google-beta | 6.40.0 |
 | null | 3.2.3 |
@@ -95,6 +124,8 @@ module "virtual_registry" {
 | `writers` | IAM member strings granted `roles/artifactregistry.writer` on the repository. | `list(any)` | `[]` | no |
 | `virtual_repository` | Configuration specific to a virtual repository. | `object` | `null` | no |
 | `remote_repository` | Configuration specific to a remote repository. | `object` | `null` | no |
+| `cleanup_policies` | Artifact cleanup policies keyed by policy ID. | `map(object)` | `{}` | no |
+| `cleanup_policy_dry_run` | Preview which artifacts the policies would delete. | `bool` | `false` | no |
 
 ## Outputs
 
@@ -104,6 +135,9 @@ module "virtual_registry" {
 
 ## Notes
 
+- Direct use of `modules/gcp/gar` starts with an empty policy map.
+- The parent `modules/gcp` module supplies the 30-day and 10-version policy for standard Docker repositories. Use `gars.<repository>.cleanup_policies` to replace it or set it to `{}` to disable it. In ROD cloud modules, set the same fields under `overrides.gcp_registries.<repository>`.
+- `cleanup_policy_dry_run` defaults to `false`. Set it to `true` for a repository to preview its cleanup policies.
 - `readers` are converted into a single `google_artifact_registry_repository_iam_binding` with role `roles/artifactregistry.reader` when the list is non-empty.
 - `writers` are converted into a single `google_artifact_registry_repository_iam_binding` with role `roles/artifactregistry.writer` when the list is non-empty.
 - `remote_repository` is used only when `mode` is set to `REMOTE_REPOSITORY`.
@@ -157,3 +191,31 @@ module "virtual_registry" {
 |-------|------|:--------:|-------------|
 | `repository_base` | `string` | yes | Public Yum repository base. |
 | `repository_path` | `string` | yes | Public Yum repository path. |
+
+### `cleanup_policies`
+
+Each map key becomes the policy ID.
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `action` | `string` | yes | `DELETE` or `KEEP`. |
+| `condition` | `object` | no | Matches versions by age, tags, or name prefixes. |
+| `most_recent_versions` | `object` | no | Retains a minimum number of versions with the `KEEP` action. Use this or `condition` in a keep policy. |
+
+### `cleanup_policies[*].condition`
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `tag_state` | `string` | no | `ANY`, `TAGGED`, or `UNTAGGED`. Defaults to `ANY` in Artifact Registry. |
+| `tag_prefixes` | `list(string)` | no | Matches any listed tag prefix. Set `tag_state = "TAGGED"` when using this field. |
+| `version_name_prefixes` | `list(string)` | no | Matches any listed version name prefix. |
+| `package_name_prefixes` | `list(string)` | no | Matches any listed package name prefix. |
+| `older_than` | `string` | no | Matches versions older than a duration such as `30d`. |
+| `newer_than` | `string` | no | Matches versions newer than a duration such as `7d`. |
+
+### `cleanup_policies[*].most_recent_versions`
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `keep_count` | `number` | yes | Minimum number of recent versions to retain per package. |
+| `package_name_prefixes` | `list(string)` | no | Restricts the policy to packages matching any listed prefix. Applies to every package when omitted. |
