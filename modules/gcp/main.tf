@@ -227,6 +227,30 @@ module "gcs" {
 
 /* gar */
 
+locals {
+  gar_cleanup_defaults = {
+    for name, repo in var.gars : name => {
+      delete-old = {
+        action = "DELETE"
+        condition = {
+          older_than = "30d"
+        }
+      }
+      keep-recent = {
+        action = "KEEP"
+        most_recent_versions = {
+          keep_count = 10
+        }
+      }
+    }
+    if(
+      repo != null &&
+      try(repo.format, "DOCKER") == "DOCKER" &&
+      try(repo.mode, "STANDARD_REPOSITORY") == "STANDARD_REPOSITORY"
+    )
+  }
+}
+
 module "gars" {
   source = "./gar"
   for_each = {
@@ -234,15 +258,17 @@ module "gars" {
     gar_name => gar_obj
     if gar_obj != null
   }
-  repository_id      = each.key
-  location           = each.value.location
-  description        = try(each.value.description, "")
-  format             = try(each.value.format, "DOCKER")
-  mode               = try(each.value.mode, "STANDARD_REPOSITORY")
-  readers            = try(each.value.readers, [])
-  writers            = try(each.value.writers, [])
-  virtual_repository = try(each.value.virtual_repository, null)
-  remote_repository  = try(each.value.remote_repository, null)
+  repository_id          = each.key
+  location               = each.value.location
+  description            = try(each.value.description, "")
+  format                 = try(each.value.format, "DOCKER")
+  mode                   = try(each.value.mode, "STANDARD_REPOSITORY")
+  readers                = try(each.value.readers, [])
+  writers                = try(each.value.writers, [])
+  virtual_repository     = try(each.value.virtual_repository, null)
+  remote_repository      = try(each.value.remote_repository, null)
+  cleanup_policies       = try(each.value.cleanup_policies, local.gar_cleanup_defaults[each.key], {})
+  cleanup_policy_dry_run = try(each.value.cleanup_policy_dry_run, false)
   depends_on = [
     module.enable_apis,
     module.iam,
