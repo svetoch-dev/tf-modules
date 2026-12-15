@@ -85,8 +85,7 @@ variable "cleanup_policies" {
       keep_count            = number
     }))
   }))
-  default  = {}
-  nullable = false
+  default = {}
 }
 
 variable "cleanup_policy_dry_run" {

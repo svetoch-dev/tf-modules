@@ -135,7 +135,7 @@ This example previews cleanup. The `KEEP` rule protects the 10 most recent versi
 
 ## Notes
 
-- Direct use of `modules/gcp/gar` starts with an empty policy map. An explicit `null` also resolves to the empty map.
+- Direct use of `modules/gcp/gar` starts with an empty policy map.
 - The parent `modules/gcp` module supplies the 30-day and 10-version policy for standard Docker repositories. Use `gars.<repository>.cleanup_policies` to replace it or set it to `{}` to disable it. In ROD cloud modules, set the same fields under `overrides.gcp_registries.<repository>`.
 - `cleanup_policy_dry_run` defaults to `false`. Set it to `true` for a repository to preview its cleanup policies.
 - `readers` are converted into a single `google_artifact_registry_repository_iam_binding` with role `roles/artifactregistry.reader` when the list is non-empty.
