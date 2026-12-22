@@ -93,6 +93,30 @@ module "k8s" {
   ]
 }
 
+/* identity platform */
+
+module "identity_platform" {
+  source = "./identity_platform"
+  count  = var.identity_platform == null ? 0 : 1
+
+  project_id                 = var.project.id
+  authorized_domains         = var.identity_platform.authorized_domains
+  autodelete_anonymous_users = var.identity_platform.autodelete_anonymous_users
+  sign_in                    = var.identity_platform.sign_in
+  sms_region_config          = var.identity_platform.sms_region_config
+  blocking_functions         = var.identity_platform.blocking_functions
+  client                     = var.identity_platform.client
+  mfa                        = var.identity_platform.mfa
+  monitoring                 = var.identity_platform.monitoring
+  multi_tenant               = var.identity_platform.multi_tenant
+  quota                      = var.identity_platform.quota
+  timeouts                   = var.identity_platform.timeouts
+
+  depends_on = [
+    module.enable_apis,
+  ]
+}
+
 /* recaptcha */
 
 module "recaptcha" {

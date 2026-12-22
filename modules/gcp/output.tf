@@ -23,6 +23,12 @@ output "k8s" {
   value = module.k8s
 }
 
+output "identity_platform" {
+  description = "The Identity Platform configuration, or null when unmanaged"
+  value       = one(module.identity_platform[*].this)
+  sensitive   = true
+}
+
 output "recaptcha" {
   value = {
     for recaptcha_name, recaptcha_obj in module.recaptcha :

@@ -24,6 +24,26 @@ variable "k8s" {
   default     = {}
 }
 
+variable "identity_platform" {
+  description = "Identity Platform configuration for this project. Leave null to skip management."
+  type = object(
+    {
+      authorized_domains         = optional(list(string))
+      autodelete_anonymous_users = optional(bool)
+      sign_in                    = optional(any)
+      sms_region_config          = optional(any)
+      blocking_functions         = optional(any)
+      client                     = optional(any)
+      mfa                        = optional(any)
+      monitoring                 = optional(any)
+      multi_tenant               = optional(any)
+      quota                      = optional(any)
+      timeouts                   = optional(any)
+    }
+  )
+  default = null
+}
+
 variable "recaptcha" {
   description = "A map of reCAPTCHA Enterprise keys to create in this project"
   type        = any
