@@ -5,6 +5,7 @@
 ### Breaking changes
 
 * `modules/gcp/vm` now creates each additional disk through a separate module instance. Move existing disk state before applying to avoid replacing disks.
+* VMs now inherit all network interfaces from the template. Moving `network_config.public_ip` into the template can trigger replacement of existing templates and VMs.
 
 ### Changed defaults
 
@@ -16,6 +17,8 @@
 * Added [`modules/gcp/vm/instance_template`](modules/gcp/vm/instance_template/README.md) with all configurable `google_compute_instance_template` settings in Google provider 6.40.0.
 * Added the optional `instance_templates` map and a sensitive output of the same name to `modules/gcp` for standalone templates.
 * Switched `modules/gcp/vm` to the local module while keeping the existing template resource address. VM labels now reach the template. Review the plan for replacements if you already supply labels.
+* Exposed [instance template settings](modules/gcp/vm/instance_template/README.md#template-settings-on-a-vm) on `modules/gcp/vm` and `modules/gcp`'s `vms` entries. VMs keep the existing `disk` and `additional_disks` inputs and the machine, confidential computing and network performance defaults.
+* Added `additional_network_interfaces` to VMs. The primary interface uses `network_config` and extra interfaces follow in list order.
 
 ## gcp-v3.0.0-alpha-1.11
 

@@ -628,17 +628,39 @@ module "vms" {
       type    = "pd-balanced"
     }
   )
-  network_config = each.value.network_config
-  zone           = each.value.zone
-  image          = try(each.value.image, null)
+  network_config                = each.value.network_config
+  additional_network_interfaces = try(each.value.additional_network_interfaces, [])
+  zone                          = each.value.zone
+  image                         = try(each.value.image, null)
   metadata = try(
     each.value.metadata, {}
   )
-  service_account  = each.value.service_account
+  service_account  = try(each.value.service_account, null)
   tags             = try(each.value.tags, [])
   labels           = try(each.value.labels, {})
   iam_roles        = try(each.value.iam_roles, [])
   additional_disks = try(each.value.additional_disks, [])
+
+  template_name                = try(each.value.template_name, null)
+  name_prefix                  = try(each.value.name_prefix, null)
+  project_id                   = try(each.value.project_id, null)
+  region                       = try(each.value.region, null)
+  description                  = try(each.value.description, null)
+  instance_description         = try(each.value.instance_description, null)
+  min_cpu_platform             = try(each.value.min_cpu_platform, null)
+  can_ip_forward               = try(each.value.can_ip_forward, null)
+  key_revocation_action_type   = try(each.value.key_revocation_action_type, null)
+  metadata_startup_script      = try(each.value.metadata_startup_script, null)
+  resource_manager_tags        = try(each.value.resource_manager_tags, null)
+  resource_policies            = try(each.value.resource_policies, null)
+  scheduling                   = try(each.value.scheduling, null)
+  advanced_machine_features    = try(each.value.advanced_machine_features, null)
+  confidential_instance_config = try(each.value.confidential_instance_config, null)
+  guest_accelerators           = try(each.value.guest_accelerators, null)
+  network_performance_config   = try(each.value.network_performance_config, null)
+  reservation_affinity         = try(each.value.reservation_affinity, null)
+  shielded_instance_config     = try(each.value.shielded_instance_config, null)
+  timeouts                     = try(each.value.timeouts, null)
 }
 
 /* pubsub */

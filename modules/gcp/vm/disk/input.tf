@@ -132,69 +132,87 @@ variable "create_snapshot_before_destroy_prefix" {
 
 variable "async_primary_disk" {
   description = "Primary disk for asynchronous replication"
-  type = object({
-    disk = string
-  })
+  type = object(
+    {
+      disk = string,
+    }
+  )
   default = null
 }
 
 variable "disk_encryption_key" {
   description = "Encryption key for the disk"
-  type = object({
-    kms_key_self_link       = optional(string)
-    kms_key_service_account = optional(string)
-    raw_key                 = optional(string)
-    rsa_encrypted_key       = optional(string)
-  })
+  type = object(
+    {
+      kms_key_self_link       = optional(string),
+      kms_key_service_account = optional(string),
+      raw_key                 = optional(string),
+      rsa_encrypted_key       = optional(string),
+    }
+  )
   default   = null
   sensitive = true
 }
 
 variable "source_image_encryption_key" {
   description = "Key for decrypting the source image"
-  type = object({
-    kms_key_self_link       = optional(string)
-    kms_key_service_account = optional(string)
-    raw_key                 = optional(string)
-  })
+  type = object(
+    {
+      kms_key_self_link       = optional(string),
+      kms_key_service_account = optional(string),
+      raw_key                 = optional(string),
+    }
+  )
   default   = null
   sensitive = true
 }
 
 variable "source_snapshot_encryption_key" {
   description = "Key for decrypting the source snapshot"
-  type = object({
-    kms_key_self_link       = optional(string)
-    kms_key_service_account = optional(string)
-    raw_key                 = optional(string)
-  })
+  type = object(
+    {
+      kms_key_self_link       = optional(string),
+      kms_key_service_account = optional(string),
+      raw_key                 = optional(string),
+    }
+  )
   default   = null
   sensitive = true
 }
 
 variable "guest_os_features" {
   description = "Guest operating system features for a bootable disk"
-  type = set(object({
-    type = string
-  }))
+  type = set(
+    object(
+      {
+        type = string,
+      }
+    )
+  )
   default  = []
   nullable = false
 }
 
 variable "params" {
   description = "Additional disk creation parameters, including Resource Manager tags"
-  type = object({
-    resource_manager_tags = optional(map(string))
-  })
+  type = object(
+    {
+      resource_manager_tags = optional(
+        map(string)
+      ),
+    }
+  )
   default = null
 }
 
 variable "timeouts" {
   description = "Timeouts for creating, updating and deleting the disk"
-  type = object({
-    create = optional(string)
-    delete = optional(string)
-    update = optional(string)
-  })
+  type = object(
+    {
+      create = optional(string),
+      delete = optional(string),
+      update = optional(string),
+    }
+  )
   default = null
 }

@@ -1,20 +1,48 @@
 locals {
   public_ip        = var.network_config.public_ip
   create_static_ip = local.public_ip == null ? false : !local.public_ip.ephemeral
-  image_project    = coalesce(var.image.project, "debian-cloud")
-  image_name       = coalesce(var.image.name, var.image.family, "debian-13")
+  primary_access_config = [
+    for ip in local.public_ip[*] : {
+      nat_ip       = ip.ephemeral ? null : google_compute_address.public_ip[ip.static.name].address
+      network_tier = ip.network_tier
+    }
+  ]
+
+  create_service_account = var.service_account == null ? false : var.service_account.name != null && var.service_account.email == null
+
+  image_project = coalesce(var.image.project, "debian-cloud")
+  image_name    = coalesce(var.image.name, var.image.family, "debian-13")
+
+  spot        = var.scheduling.provisioning_model == null ? var.spot : var.scheduling.provisioning_model == "SPOT"
+  preemptible = coalesce(var.scheduling.preemptible, local.spot)
 }
 
 module "template" {
   source = "./instance_template"
 
-  project_id   = var.project.id
-  region       = var.project.region
-  name_prefix  = "default-instance-template-"
-  machine_type = var.machine_type
-  metadata     = var.metadata
-  tags         = var.tags
-  labels       = var.labels
+  project_id                   = coalesce(var.project_id, var.project.id)
+  region                       = coalesce(var.region, var.project.region)
+  name                         = var.template_name
+  name_prefix                  = var.template_name == null ? coalesce(var.name_prefix, "default-instance-template-") : var.name_prefix
+  description                  = var.description
+  instance_description         = var.instance_description
+  machine_type                 = var.machine_type
+  min_cpu_platform             = var.min_cpu_platform
+  can_ip_forward               = var.can_ip_forward
+  key_revocation_action_type   = var.key_revocation_action_type
+  metadata                     = var.metadata
+  metadata_startup_script      = var.metadata_startup_script
+  tags                         = var.tags
+  labels                       = var.labels
+  resource_manager_tags        = var.resource_manager_tags
+  resource_policies            = var.resource_policies
+  advanced_machine_features    = var.advanced_machine_features
+  confidential_instance_config = var.confidential_instance_config
+  guest_accelerators           = var.guest_accelerators
+  network_performance_config   = var.network_performance_config
+  reservation_affinity         = var.reservation_affinity
+  shielded_instance_config     = var.shielded_instance_config
+  timeouts                     = var.timeouts
 
   disks = concat(
     [
@@ -36,29 +64,32 @@ module "template" {
     ]
   )
 
-  network_interfaces = [{ subnetwork = var.network_config.subnet }]
+  network_interfaces = concat(
+    [
+      {
+        subnetwork    = var.network_config.subnet
+        access_config = local.primary_access_config
+      }
+    ],
+    var.additional_network_interfaces
+  )
 
-  service_account = {
-    email  = var.service_account.email != null ? var.service_account.email : module.service_account[0].service_account.email
+  service_account = var.service_account == null ? null : {
+    email  = local.create_service_account ? module.service_account[0].service_account.email : var.service_account.email
     scopes = var.service_account.scopes
   }
 
-  scheduling = {
-    automatic_restart           = !var.spot
-    instance_termination_action = var.spot ? "STOP" : null
-    on_host_maintenance         = var.spot ? "TERMINATE" : "MIGRATE"
-    preemptible                 = var.spot
-    provisioning_model          = var.spot ? "SPOT" : null
-  }
-
-  advanced_machine_features    = { enable_nested_virtualization = false }
-  confidential_instance_config = { enable_confidential_compute = false }
-  network_performance_config   = { total_egress_bandwidth_tier = "DEFAULT" }
+  scheduling = merge(var.scheduling, {
+    automatic_restart           = coalesce(var.scheduling.automatic_restart, !local.spot)
+    instance_termination_action = local.spot ? coalesce(var.scheduling.instance_termination_action, "STOP") : var.scheduling.instance_termination_action
+    on_host_maintenance         = coalesce(var.scheduling.on_host_maintenance, local.spot ? "TERMINATE" : "MIGRATE")
+    provisioning_model          = local.spot ? "SPOT" : var.scheduling.provisioning_model
+  })
 }
 
 module "service_account" {
   source          = "../iam/service_account"
-  count           = var.service_account.email != null ? 0 : 1
+  count           = local.create_service_account ? 1 : 0
   name            = var.service_account.name
   project_id      = var.project.id
   description     = var.service_account.description
@@ -71,17 +102,6 @@ resource "google_compute_instance_from_template" "this" {
   name                     = var.name
   zone                     = var.zone
   source_instance_template = nonsensitive(module.template.this.self_link)
-  network_interface {
-    subnetwork = var.network_config.subnet
-    dynamic "access_config" {
-      for_each = local.public_ip == null ? {} : { "this" = local.public_ip }
-      content {
-        nat_ip                 = access_config.value.ephemeral == true ? null : google_compute_address.public_ip[access_config.value.static.name].address
-        network_tier           = access_config.value.network_tier
-        public_ptr_domain_name = ""
-      }
-    }
-  }
 }
 
 resource "google_compute_address" "public_ip" {

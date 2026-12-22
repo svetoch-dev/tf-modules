@@ -72,7 +72,46 @@ module "gcp" {
 
 The parent exposes the resources as the sensitive map `module.gcp.instance_templates`. The map defaults to `{}`. Each entry in `vms` continues to create its own template independently.
 
+### Template settings on a VM
+
+Pass template settings directly to `modules/gcp/vm` or to an entry in `modules/gcp`'s `vms` map. The full `disks` and `network_interfaces` lists are available only on standalone templates. This VM uses the default Debian boot disk, a primary interface on the workers subnet and a second interface on the operations subnet.
+
+```hcl
+module "vm" {
+  source = "./modules/gcp/vm"
+
+  project        = { id = "my-gcp-project", region = "us-central1" }
+  name           = "worker"
+  zone           = "us-central1-a"
+  machine_type   = "n2-standard-4"
+  network_config = { subnet = "workers" }
+
+  additional_network_interfaces = [
+    { subnetwork = "operations" }
+  ]
+
+  advanced_machine_features = {
+    enable_nested_virtualization = true
+  }
+}
+```
+
+| VM input | How the VM uses it |
+|----------|--------------------|
+| `template_name`, `name_prefix` | `name` names the VM. Set `template_name` for a fixed template name or `name_prefix` for a generated one. The default prefix is `default-instance-template-` |
+| `project_id`, `region` | Override the template project and region. Defaults come from `project.id` and `project.region` |
+| `disk`, `image`, `additional_disks` | The VM builds its boot disk from `disk` and `image`, then attaches [`additional_disks`](../disk/README.md#additional-vm-disks) in list order |
+| `network_config` | Required primary interface. Set `subnet` and optionally `public_ip` for a static or ephemeral external IPv4 address |
+| `additional_network_interfaces` | Interfaces appended after the primary interface in list order. Defaults to `[]`. Each entry accepts the [template interface fields](#network_interfaces), including `subnetwork` and its own `access_config` |
+| `service_account` | Supply an existing `email`, a `name` to create an account, or only `scopes` to use the default account. Omit the input to omit the block |
+| `scheduling` | Explicit fields override the VM scheduling defaults. `provisioning_model` takes precedence over `spot` |
+| `advanced_machine_features` | Defaults to `{ enable_nested_virtualization = false }` |
+| `confidential_instance_config` | Defaults to `{ enable_confidential_compute = false }` |
+| `network_performance_config` | Defaults to `{ total_egress_bandwidth_tier = "DEFAULT" }` |
+
 ### Existing VM deployments
+
+The VM inherits all network interfaces from its template, including the primary public IP settings. If you already set `network_config.public_ip`, review the plan for template and VM replacements before applying.
 
 Omit `image` in `modules/gcp/vm` or a `vms` entry to use the latest [Debian 13 image](https://docs.cloud.google.com/compute/docs/images) from `debian-cloud/debian-13`. To retain the previous default, set `image = { project = "rocky-linux-cloud", family = "rocky-linux-9-optimized-gcp" }`.
 

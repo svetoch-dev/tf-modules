@@ -154,6 +154,16 @@ variable "vms" {
   description = "A list of virtual machines"
   type        = any
   default     = {}
+
+  validation {
+    condition     = alltrue([for vm in var.vms : try(vm.disks, null) == null])
+    error_message = "Use disk and image for the VM boot disk and additional_disks for extra disks. The disks list is only available on standalone instance templates."
+  }
+
+  validation {
+    condition     = alltrue([for vm in var.vms : try(vm.network_interfaces, null) == null])
+    error_message = "Use network_config for the primary VM interface and additional_network_interfaces for extra interfaces. The network_interfaces list is only available on standalone instance templates."
+  }
 }
 
 variable "pubsubs" {
