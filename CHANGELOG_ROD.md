@@ -1,3 +1,8 @@
+# rod-v0.29.0
+
+Braking Changes:
+* delete `thanos`, `loki` and `postgres` SAs and buckets
+
 # rod-v0.28.0
 
 Braking Changes:
