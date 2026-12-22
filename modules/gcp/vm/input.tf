@@ -62,7 +62,7 @@ variable "zone" {
 }
 
 variable "image" {
-  description = "vm image definition"
+  description = "Boot image. Defaults to the latest debian-cloud/debian-13 family image. An explicit name takes precedence over family."
   type = object(
     {
       name    = optional(string, "")
@@ -70,6 +70,8 @@ variable "image" {
       family  = optional(string)
     }
   )
+  default  = {}
+  nullable = false
 }
 
 variable "metadata" {
@@ -129,18 +131,62 @@ variable "iam_roles" {
 }
 
 variable "additional_disks" {
-  description = "Additional persistant disks to attach to vm"
-  type = list(
-    object(
-      {
-        name        = string
-        size        = number
-        type        = string
-        auto_delete = optional(bool, false)
-      }
-    )
-  )
-  default = []
+  description = "Zonal disks to create and attach in list order, keyed by their name suffix"
+  type = list(object({
+    name                                  = string
+    auto_delete                           = optional(bool, false)
+    description                           = optional(string)
+    type                                  = optional(string)
+    size                                  = optional(number)
+    labels                                = optional(map(string))
+    access_mode                           = optional(string)
+    architecture                          = optional(string)
+    physical_block_size_bytes             = optional(number)
+    provisioned_iops                      = optional(number)
+    provisioned_throughput                = optional(number)
+    storage_pool                          = optional(string)
+    licenses                              = optional(list(string))
+    image                                 = optional(string)
+    snapshot                              = optional(string)
+    source_disk                           = optional(string)
+    source_instant_snapshot               = optional(string)
+    source_storage_object                 = optional(string)
+    enable_confidential_compute           = optional(bool)
+    create_snapshot_before_destroy        = optional(bool)
+    create_snapshot_before_destroy_prefix = optional(string)
+    async_primary_disk = optional(object({
+      disk = string
+    }))
+    disk_encryption_key = optional(object({
+      kms_key_self_link       = optional(string)
+      kms_key_service_account = optional(string)
+      raw_key                 = optional(string)
+      rsa_encrypted_key       = optional(string)
+    }))
+    source_image_encryption_key = optional(object({
+      kms_key_self_link       = optional(string)
+      kms_key_service_account = optional(string)
+      raw_key                 = optional(string)
+    }))
+    source_snapshot_encryption_key = optional(object({
+      kms_key_self_link       = optional(string)
+      kms_key_service_account = optional(string)
+      raw_key                 = optional(string)
+    }))
+    guest_os_features = optional(set(object({
+      type = string
+    })))
+    params = optional(object({
+      resource_manager_tags = optional(map(string))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
+  }))
+  default  = []
+  nullable = false
 }
 
 variable "spot" {

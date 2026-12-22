@@ -98,6 +98,18 @@ output "tasks" {
   }
 }
 
+output "disks" {
+  description = "Standalone Compute Engine disks keyed by disk identifier"
+  value       = { for key, disk in module.disks : key => disk.this }
+  sensitive   = true
+}
+
+output "instance_templates" {
+  description = "Standalone instance templates keyed by template identifier"
+  value       = { for key, template in module.instance_templates : key => template.this }
+  sensitive   = true
+}
+
 output "vms" {
   value = {
     for vm_name, vm_obj in module.vms :

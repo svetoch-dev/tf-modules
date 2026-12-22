@@ -1,3 +1,6 @@
+# v0.35.0
+[gcp-v3.0.0-alpha-1.12](CHANGELOG_GCP.md#gcp-v300-alpha-112)
+
 # v0.34.0
 [rod-v0.29.0](CHANGELOG_ROD.md#rod-v0290)
 

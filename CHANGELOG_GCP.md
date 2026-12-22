@@ -1,5 +1,22 @@
 # gcp-v3.0.0-alpha
 
+## gcp-v3.0.0-alpha-1.12
+
+### Breaking changes
+
+* `modules/gcp/vm` now creates each additional disk through a separate module instance. Move existing disk state before applying to avoid replacing disks.
+
+### Changed defaults
+
+* VM `image` is now optional and defaults to `debian-cloud/debian-13`. Existing deployments using the Rocky Linux fallback may require replacement. Set the previous image explicitly to keep it.
+
+### Features
+
+* Added [`modules/gcp/vm/disk`](modules/gcp/vm/disk/README.md) with all configurable `google_compute_disk` settings in Google provider 6.40.0. Use `additional_disks` on a VM or the `disks` map in `modules/gcp` for standalone disks.
+* Added [`modules/gcp/vm/instance_template`](modules/gcp/vm/instance_template/README.md) with all configurable `google_compute_instance_template` settings in Google provider 6.40.0.
+* Added the optional `instance_templates` map and a sensitive output of the same name to `modules/gcp` for standalone templates.
+* Switched `modules/gcp/vm` to the local module while keeping the existing template resource address. VM labels now reach the template. Review the plan for replacements if you already supply labels.
+
 ## gcp-v3.0.0-alpha-1.11
 
 Features:

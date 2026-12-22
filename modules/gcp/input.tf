@@ -138,6 +138,18 @@ variable "firestores" {
   default     = {}
 }
 
+variable "disks" {
+  description = "Standalone zonal Compute Engine disks keyed by disk identifier"
+  type        = any
+  default     = {}
+}
+
+variable "instance_templates" {
+  description = "Standalone Compute Engine instance templates keyed by template identifier"
+  type        = any
+  default     = {}
+}
+
 variable "vms" {
   description = "A list of virtual machines"
   type        = any
