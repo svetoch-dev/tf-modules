@@ -13,8 +13,7 @@ locals {
   image_project = coalesce(var.image.project, "debian-cloud")
   image_name    = coalesce(var.image.name, var.image.family, "debian-13")
 
-  spot        = var.scheduling.provisioning_model == null ? var.spot : var.scheduling.provisioning_model == "SPOT"
-  preemptible = coalesce(var.scheduling.preemptible, local.spot)
+  spot = var.scheduling.provisioning_model == null ? var.spot : var.scheduling.provisioning_model == "SPOT"
 }
 
 module "template" {
