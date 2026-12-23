@@ -1,5 +1,31 @@
 # gcp-v3.0.0-alpha
 
+## gcp-v3.0.0-alpha-1.12
+
+[GCP upgrade guide for AI agents](upgrade/gcp-v3.0.0.md)
+
+### Breaking changes
+
+* `modules/gcp` now manages each API with a local module. [Move existing API state](upgrade/gcp-v3.0.0.md#project-apis) before applying to avoid disabling services and their dependents.
+* The VM template resource changed from `google_compute_instance_template.tpl` to `google_compute_instance_template.this`. Additional disks and static public IPs now use separate module instances. [Move the affected VM resources in state](upgrade/gcp-v3.0.0.md#vm-state-moves) before applying.
+* VMs now inherit all network interfaces from the template. Moving `network_config.public_ip` into the template can trigger replacement of existing templates and VMs.
+* VM static public IPs now use [`network/ip_address`](modules/gcp/network/ip_address/README.md). Keep the current network tier to avoid replacing existing reservations.
+
+### Changed defaults
+
+* VM `image` is now optional and defaults to `debian-cloud/debian-13`. Existing deployments using the Rocky Linux fallback may require replacement. Set the previous image explicitly to keep it.
+
+### Features
+
+* Added [`modules/gcp/project/api`](modules/gcp/project/api/README.md) for `google_project_service`. The parent accepts a list of service names or an object of per-service settings in `activate_apis` and returns an `apis` map keyed by service name.
+* Added [`modules/gcp/vm/disk`](modules/gcp/vm/disk/README.md) with all configurable `google_compute_disk` settings in Google provider 6.40.0. Use `additional_disks` on a VM or the `disks` map in `modules/gcp` for standalone disks.
+* Added [`modules/gcp/vm/instance_template`](modules/gcp/vm/instance_template/README.md) with all configurable `google_compute_instance_template` settings in Google provider 6.40.0.
+* Added the optional `instance_templates` map and a sensitive output of the same name to `modules/gcp` for standalone templates.
+* Switched `modules/gcp/vm` to the local instance template module. VM labels now reach the template. Review the plan for replacements if you already supply labels.
+* Exposed [instance template settings](modules/gcp/vm/instance_template/README.md#template-settings-on-a-vm) on `modules/gcp/vm` and `modules/gcp`'s `vms` entries. VMs keep the existing `disk` and `additional_disks` inputs and the machine, confidential computing and network performance defaults.
+* Added `additional_network_interfaces` to VMs. The primary interface uses `network_config` and extra interfaces follow in list order.
+* Added [`public_ip` on additional VM interfaces](modules/gcp/vm/instance_template/README.md#public-ips-on-vm-interfaces). Primary and additional interfaces support `static.address`, `static.labels`, and `static.timeouts`. Each reservation uses the interface's network tier.
+
 ## gcp-v3.0.0-alpha-1.11
 
 Features:

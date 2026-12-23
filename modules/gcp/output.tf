@@ -6,10 +6,13 @@ output "vpcs" {
 }
 
 output "project" {
-  value = {
-    id     = module.enable_apis.project_id
-    region = var.project.region
-  }
+  value      = var.project
+  depends_on = [module.enable_apis]
+}
+
+output "apis" {
+  description = "Project service resources keyed by API service name"
+  value       = { for service, api in module.enable_apis : service => api.this }
 }
 
 output "subnets" {
@@ -96,6 +99,18 @@ output "tasks" {
     for task_name, task_obj in module.cloud_tasks :
     task_name => task_obj.task
   }
+}
+
+output "disks" {
+  description = "Standalone Compute Engine disks keyed by disk identifier"
+  value       = { for key, disk in module.disks : key => disk.this }
+  sensitive   = true
+}
+
+output "instance_templates" {
+  description = "Standalone instance templates keyed by template identifier"
+  value       = { for key, template in module.instance_templates : key => template.this }
+  sensitive   = true
 }
 
 output "vms" {

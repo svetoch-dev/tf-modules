@@ -1,15 +1,24 @@
-/* data */
-
-data "google_compute_zones" "available" {}
-
 /* apis */
 
+locals {
+  # Resolve names separately so settings can contain values unknown until apply.
+  api_keys = try(
+    { for service in toset(var.activate_apis) : service => null },
+    { for key, api in var.activate_apis : coalesce(try(api.service, null), key) => key }
+  )
+}
+
 module "enable_apis" {
-  source = "git::https://github.com/terraform-google-modules/terraform-google-project-factory//modules/project_services?ref=v18.0.0"
+  source = "./project/api"
+  for_each = {
+    for service, key in local.api_keys : service => key == null ? null : var.activate_apis[key]
+  }
 
-  project_id = var.project.id
-
-  activate_apis = var.activate_apis
+  project_id                 = coalesce(try(each.value.project_id, null), var.project.id)
+  service                    = each.key
+  disable_on_destroy         = coalesce(try(each.value.disable_on_destroy, null), true)
+  disable_dependent_services = coalesce(try(each.value.disable_dependent_services, null), true)
+  timeouts                   = try(each.value.timeouts, null)
 }
 
 
@@ -26,7 +35,7 @@ module "network" {
   vpc = merge(
     each.value.vpc,
     {
-      project_id = module.enable_apis.project_id
+      project_id = var.project.id
     }
   )
   subnets        = each.value.subnets
@@ -34,6 +43,8 @@ module "network" {
   ip_addresses   = each.value.ip_addresses
   nat_gws        = each.value.nat_gws
   firewall_rules = each.value.firewall_rules
+
+  depends_on = [module.enable_apis]
 }
 
 
@@ -536,6 +547,82 @@ module "firestores" {
   firestore_indecies = try(each.value.firestore_indecies, {})
 }
 
+/* disks */
+
+module "disks" {
+  source   = "./vm/disk"
+  for_each = { for key, disk in var.disks : key => disk if disk != null }
+
+  name                                  = try(each.value.name, each.key)
+  project_id                            = var.project.id
+  zone                                  = try(each.value.zone, null)
+  description                           = try(each.value.description, null)
+  type                                  = try(each.value.type, null)
+  size                                  = try(each.value.size, null)
+  labels                                = try(each.value.labels, null)
+  access_mode                           = try(each.value.access_mode, null)
+  architecture                          = try(each.value.architecture, null)
+  physical_block_size_bytes             = try(each.value.physical_block_size_bytes, null)
+  provisioned_iops                      = try(each.value.provisioned_iops, null)
+  provisioned_throughput                = try(each.value.provisioned_throughput, null)
+  storage_pool                          = try(each.value.storage_pool, null)
+  licenses                              = try(each.value.licenses, null)
+  image                                 = try(each.value.image, null)
+  snapshot                              = try(each.value.snapshot, null)
+  source_disk                           = try(each.value.source_disk, null)
+  source_instant_snapshot               = try(each.value.source_instant_snapshot, null)
+  source_storage_object                 = try(each.value.source_storage_object, null)
+  enable_confidential_compute           = try(each.value.enable_confidential_compute, null)
+  create_snapshot_before_destroy        = try(each.value.create_snapshot_before_destroy, null)
+  create_snapshot_before_destroy_prefix = try(each.value.create_snapshot_before_destroy_prefix, null)
+  async_primary_disk                    = try(each.value.async_primary_disk, null)
+  disk_encryption_key                   = try(each.value.disk_encryption_key, null)
+  source_image_encryption_key           = try(each.value.source_image_encryption_key, null)
+  source_snapshot_encryption_key        = try(each.value.source_snapshot_encryption_key, null)
+  guest_os_features                     = try(each.value.guest_os_features, null)
+  params                                = try(each.value.params, null)
+  timeouts                              = try(each.value.timeouts, null)
+
+  depends_on = [module.enable_apis]
+}
+
+/* instance templates */
+
+module "instance_templates" {
+  source   = "./vm/instance_template"
+  for_each = { for key, template in var.instance_templates : key => template if template != null }
+
+  project_id                   = var.project.id
+  name                         = try(each.value.name, null)
+  name_prefix                  = try(each.value.name_prefix, try(each.value.name, null) == null ? "${each.key}-" : null)
+  region                       = try(each.value.region, var.project.region)
+  description                  = try(each.value.description, null)
+  instance_description         = try(each.value.instance_description, null)
+  machine_type                 = each.value.machine_type
+  min_cpu_platform             = try(each.value.min_cpu_platform, null)
+  can_ip_forward               = try(each.value.can_ip_forward, null)
+  key_revocation_action_type   = try(each.value.key_revocation_action_type, null)
+  labels                       = try(each.value.labels, null)
+  metadata                     = try(each.value.metadata, null)
+  metadata_startup_script      = try(each.value.metadata_startup_script, null)
+  resource_manager_tags        = try(each.value.resource_manager_tags, null)
+  resource_policies            = try(each.value.resource_policies, null)
+  tags                         = try(each.value.tags, null)
+  disks                        = each.value.disks
+  network_interfaces           = try(each.value.network_interfaces, null)
+  service_account              = try(each.value.service_account, null)
+  scheduling                   = try(each.value.scheduling, null)
+  advanced_machine_features    = try(each.value.advanced_machine_features, null)
+  confidential_instance_config = try(each.value.confidential_instance_config, null)
+  guest_accelerators           = try(each.value.guest_accelerators, null)
+  network_performance_config   = try(each.value.network_performance_config, null)
+  reservation_affinity         = try(each.value.reservation_affinity, null)
+  shielded_instance_config     = try(each.value.shielded_instance_config, null)
+  timeouts                     = try(each.value.timeouts, null)
+
+  depends_on = [module.enable_apis]
+}
+
 /* vms */
 
 module "vms" {
@@ -552,17 +639,41 @@ module "vms" {
       type    = "pd-balanced"
     }
   )
-  network_config = each.value.network_config
-  zone           = each.value.zone
-  image          = each.value.image
+  network_config                = each.value.network_config
+  additional_network_interfaces = try(each.value.additional_network_interfaces, [])
+  zone                          = each.value.zone
+  image                         = try(each.value.image, null)
   metadata = try(
     each.value.metadata, {}
   )
-  service_account  = each.value.service_account
+  service_account  = try(each.value.service_account, null)
   tags             = try(each.value.tags, [])
   labels           = try(each.value.labels, {})
   iam_roles        = try(each.value.iam_roles, [])
   additional_disks = try(each.value.additional_disks, [])
+
+  template_name                = try(each.value.template_name, null)
+  name_prefix                  = try(each.value.name_prefix, null)
+  project_id                   = try(each.value.project_id, null)
+  region                       = try(each.value.region, null)
+  description                  = try(each.value.description, null)
+  instance_description         = try(each.value.instance_description, null)
+  min_cpu_platform             = try(each.value.min_cpu_platform, null)
+  can_ip_forward               = try(each.value.can_ip_forward, null)
+  key_revocation_action_type   = try(each.value.key_revocation_action_type, null)
+  metadata_startup_script      = try(each.value.metadata_startup_script, null)
+  resource_manager_tags        = try(each.value.resource_manager_tags, null)
+  resource_policies            = try(each.value.resource_policies, null)
+  scheduling                   = try(each.value.scheduling, null)
+  advanced_machine_features    = try(each.value.advanced_machine_features, null)
+  confidential_instance_config = try(each.value.confidential_instance_config, null)
+  guest_accelerators           = try(each.value.guest_accelerators, null)
+  network_performance_config   = try(each.value.network_performance_config, null)
+  reservation_affinity         = try(each.value.reservation_affinity, null)
+  shielded_instance_config     = try(each.value.shielded_instance_config, null)
+  timeouts                     = try(each.value.timeouts, null)
+
+  depends_on = [module.enable_apis]
 }
 
 /* pubsub */

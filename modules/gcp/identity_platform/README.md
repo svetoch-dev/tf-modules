@@ -64,18 +64,6 @@ module "gcp" {
 }
 ```
 
-### Existing projects
-
-Identity Platform initializes the configuration once per project. Removing the resource from Terraform management leaves the configuration in Google Cloud. To adopt an existing configuration, import it at the address matching your module call and review the plan.
-
-```sh
-# Direct submodule
-terraform import module.identity_platform.google_identity_platform_config.main projects/my-gcp-project/config
-
-# Through modules/gcp
-terraform import 'module.gcp.module.identity_platform[0].google_identity_platform_config.main' projects/my-gcp-project/config
-```
-
 ## Inputs
 
 | Name | Description | Type | Default |
