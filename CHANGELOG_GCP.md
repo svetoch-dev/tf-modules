@@ -1,5 +1,10 @@
 # gcp-v3.0.0-alpha
 
+## gcp-v3.0.0-alpha-1.13
+
+* Extended VM [`network_config`](modules/gcp/vm/README.md#network-interfaces) with network, NIC, alias IP and IPv6 settings. Both primary and additional interfaces use `subnet` and `public_ip`. Rename `subnetwork` to `subnet` in existing `additional_network_interfaces` entries.
+* Restored the `v0.34.0` VM-level `access_config` override for the primary interface and extended it to all additional interfaces. Upgrading from `v0.35.0` can replace templates and VMs if the template already contains external IPv4 settings.
+
 ## gcp-v3.0.0-alpha-1.12
 
 [GCP upgrade guide for AI agents](upgrade/gcp-v3.0.0.md)

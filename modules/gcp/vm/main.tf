@@ -1,14 +1,13 @@
 locals {
-  network_interfaces = concat(
-    [
+  network_interfaces = [
+    for nic in concat([var.network_config], var.additional_network_interfaces) :
+    merge(
+      nic,
       {
-        subnetwork    = var.network_config.subnet
-        public_ip     = var.network_config.public_ip
-        access_config = []
+        subnetwork = nic.subnet
       }
-    ],
-    var.additional_network_interfaces
-  )
+    )
+  ]
 
   create_service_account = var.service_account == null ? false : var.service_account.name != null && var.service_account.email == null
 
@@ -65,20 +64,7 @@ module "template" {
     ]
   )
 
-  network_interfaces = [
-    for nic in local.network_interfaces :
-    merge(
-      nic,
-      {
-        access_config = nic.public_ip == null ? nic.access_config : [
-          {
-            nat_ip       = nic.public_ip.ephemeral ? null : module.public_ip[nic.public_ip.static.name].this.address
-            network_tier = nic.public_ip.network_tier
-          }
-        ]
-      }
-    )
-  ]
+  network_interfaces = local.network_interfaces
 
   service_account = var.service_account == null ? null : {
     email  = local.create_service_account ? module.service_account[0].service_account.email : var.service_account.email
@@ -109,6 +95,51 @@ resource "google_compute_instance_from_template" "this" {
   name                     = var.name
   zone                     = var.zone
   source_instance_template = nonsensitive(module.template.this.self_link)
+
+  dynamic "network_interface" {
+    for_each = local.network_interfaces
+    iterator = nic
+    content {
+      internal_ipv6_prefix_length = nic.value.internal_ipv6_prefix_length
+      ipv6_address                = nic.value.ipv6_address
+      network                     = nic.value.network
+      network_attachment          = nic.value.network_attachment
+      network_ip                  = nic.value.network_ip
+      nic_type                    = nic.value.nic_type
+      queue_count                 = nic.value.queue_count
+      stack_type                  = nic.value.stack_type
+      subnetwork                  = nic.value.subnetwork
+      subnetwork_project          = nic.value.subnetwork_project
+
+      dynamic "access_config" {
+        for_each = nic.value.public_ip != null ? [nic.value.public_ip] : []
+        content {
+          nat_ip                 = access_config.value.ephemeral ? null : module.public_ip[access_config.value.static.name].this.address
+          network_tier           = access_config.value.network_tier
+          public_ptr_domain_name = ""
+        }
+      }
+
+      dynamic "alias_ip_range" {
+        for_each = nic.value.alias_ip_range
+        content {
+          ip_cidr_range         = alias_ip_range.value.ip_cidr_range
+          subnetwork_range_name = alias_ip_range.value.subnetwork_range_name
+        }
+      }
+
+      dynamic "ipv6_access_config" {
+        for_each = nic.value.ipv6_access_config
+        content {
+          external_ipv6               = ipv6_access_config.value.external_ipv6
+          external_ipv6_prefix_length = ipv6_access_config.value.external_ipv6_prefix_length
+          name                        = ipv6_access_config.value.name
+          network_tier                = ipv6_access_config.value.network_tier
+          public_ptr_domain_name      = ipv6_access_config.value.public_ptr_domain_name
+        }
+      }
+    }
+  }
 }
 
 module "public_ip" {

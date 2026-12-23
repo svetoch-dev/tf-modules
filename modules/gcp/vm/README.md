@@ -56,7 +56,7 @@ module "gcp" {
 
       additional_network_interfaces = [
         {
-          subnetwork = "operations"
+          subnet = "operations"
           public_ip = {
             static       = { name = "worker-01-operations-ip" }
             network_tier = "PREMIUM"
@@ -85,7 +85,7 @@ output "worker_id" {
 | `name` | VM name | `string` | Required |
 | `zone` | Zone for the VM and its disks | `string` | Required |
 | `machine_type` | Compute Engine machine type | `string` | Required |
-| `network_config` | Primary interface with `subnet` and optional [`public_ip`](#network-interfaces) | `object` | Required |
+| `network_config` | [Primary network interface](#network-interfaces) with optional `public_ip` | `object` | Required |
 | `additional_network_interfaces` | Interfaces appended after the primary interface in list order | `list(object)` | `[]` |
 | `disk` | Boot disk size in GB and disk type | `object` | `{ size_gb = 10, type = "pd-balanced" }` |
 | `image` | Boot image `project`, `family`, or specific `name` | `object` | `{}` |
@@ -134,16 +134,43 @@ Compute Engine deletes the boot disk when you delete the VM. Each additional dis
 
 ### Network interfaces
 
-Use `network_config.subnet` for the primary interface and `subnetwork` on [additional interfaces](instance_template/README.md#network_interfaces). Both accept the same `public_ip` object.
+Use `subnet` in both `network_config` and each entry in `additional_network_interfaces`. Additional interfaces follow the primary interface in list order.
+
+```hcl
+network_config = {
+  subnet             = "workers"
+  subnetwork_project = "host-project"
+  network_ip         = "10.1.0.11"
+  nic_type           = "GVNIC"
+  alias_ip_range = [
+    { ip_cidr_range = "10.20.0.0/24", subnetwork_range_name = "pods" }
+  ]
+}
+```
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `network` | `string` | VPC network name or self-link |
+| `subnet` | `string` | Subnet name or self-link |
+| `subnetwork_project` | `string` | Project that owns the subnet |
+| `network_attachment` | `string` | Network attachment URI on the VM |
+| `network_ip` | `string` | Internal IPv4 address |
+| `nic_type`, `queue_count` | `string`, `number` | Virtual NIC type and queue count |
+| `stack_type` | `string` | IP stack, for example `IPV4_IPV6` |
+| `ipv6_address`, `internal_ipv6_prefix_length` | `string`, `number` | Internal IPv6 address and prefix length |
+| `alias_ip_range` | `list(object)` | Each range requires `ip_cidr_range` and accepts `subnetwork_range_name` |
+| `ipv6_access_config` | `list(object)` | Each entry requires `network_tier` and accepts `external_ipv6`, `external_ipv6_prefix_length`, `name`, and `public_ptr_domain_name` as strings |
+| `public_ip` | `object` | External IPv4 configuration described below |
+
+Use `public_ip` for external IPv4. The VM creates the provider's `access_config` block directly, so changing an external IPv4 address or its tier leaves the instance template unchanged. Raw `access_config` is available only on [standalone templates](instance_template/README.md#network_interfaces).
 
 | External IPv4 mode | Interface setting |
 |--------------------|-------------------|
-| Private | Omit `public_ip` and `access_config` |
+| Private | Omit `public_ip` |
 | Ephemeral | `public_ip = { ephemeral = true }` |
 | Static | `public_ip = { static = { name = "worker-ip" } }` |
-| Existing address on an additional interface | `access_config = [{ nat_ip = "192.0.2.10", network_tier = "PREMIUM" }]` |
 
-Choose exactly one of `static` or `ephemeral = true` when setting `public_ip`. On additional interfaces, `access_config` and `public_ip` are mutually exclusive.
+Choose exactly one of `static` or `ephemeral = true` when setting `public_ip`.
 
 Give each static address a unique name. The VM uses [`network/ip_address`](../network/ip_address/README.md) to reserve each address in `project.id` and derives the region from `zone`. The `static` object also accepts `address`, `description`, `labels`, and `timeouts`. The `public_ip.network_tier` setting defaults to `STANDARD` and applies to both the interface and its reservation.
 

@@ -88,7 +88,7 @@ module "vm" {
 
   additional_network_interfaces = [
     {
-      subnetwork = "operations"
+      subnet = "operations"
       public_ip = {
         static = {
           name        = "worker-operations-ip"
@@ -111,8 +111,8 @@ module "vm" {
 | `template_name`, `name_prefix` | `name` names the VM. Set `template_name` for a fixed template name or `name_prefix` for a generated one. The default prefix is `default-instance-template-` |
 | `project_id`, `region` | Override the template project and region. Defaults come from `project.id` and `project.region` |
 | `disk`, `image`, `additional_disks` | The VM builds its boot disk from `disk` and `image`, then attaches [`additional_disks`](../disk/README.md#additional-vm-disks) in list order |
-| `network_config` | Required primary interface. Set `subnet` and optionally `public_ip` for a static or ephemeral external IPv4 address |
-| `additional_network_interfaces` | Interfaces appended after the primary interface in list order. Defaults to `[]`. Each entry accepts `public_ip` and the [template interface fields](#network_interfaces), including `subnetwork` |
+| `network_config` | Required [primary VM interface](../README.md#network-interfaces). Use `subnet` for the subnet name or self-link |
+| `additional_network_interfaces` | Additional [VM interfaces](../README.md#network-interfaces) in attachment order. Defaults to `[]` |
 | `service_account` | Supply an existing `email`, a `name` to create an account, or only `scopes` to use the default account. Omit the input to omit the block |
 | `scheduling` | Explicit fields override the VM scheduling defaults. `provisioning_model` takes precedence over `spot` |
 | `advanced_machine_features` | Defaults to `{ enable_nested_virtualization = false }` |
@@ -128,7 +128,7 @@ The primary `network_config` and each `additional_network_interfaces` entry acce
 * Set `public_ip = { ephemeral = true }` to have Compute Engine assign an address without a reservation.
 * Set `public_ip.network_tier` to choose the network tier. It defaults to `STANDARD` and applies to both the interface and any reservation.
 
-On an additional interface, use `access_config` instead of `public_ip` to supply an existing address. Omit both for a private interface.
+Omit `public_ip` for an interface without external IPv4. Only standalone templates accept raw `access_config`.
 
 ## Inputs
 
