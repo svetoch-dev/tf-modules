@@ -174,5 +174,3 @@ Set `spot = true` to use Spot defaults. An explicit `scheduling.provisioning_mod
 | `vm` | The `google_compute_instance_from_template` resource, including `id`, `self_link`, and `network_interface` |
 
 The parent module exposes the same resource as `module.gcp.vms["<map-key>"]`.
-
-For upgrades, review the [existing VM deployment notes](instance_template/README.md#existing-vm-deployments) before applying changes to public IPs, templates, or boot images.

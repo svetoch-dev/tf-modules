@@ -1,15 +1,24 @@
-/* data */
-
-data "google_compute_zones" "available" {}
-
 /* apis */
 
+locals {
+  # Resolve names separately so settings can contain values unknown until apply.
+  api_keys = try(
+    { for service in toset(var.activate_apis) : service => null },
+    { for key, api in var.activate_apis : coalesce(try(api.service, null), key) => key }
+  )
+}
+
 module "enable_apis" {
-  source = "git::https://github.com/terraform-google-modules/terraform-google-project-factory//modules/project_services?ref=v18.0.0"
+  source = "./project/api"
+  for_each = {
+    for service, key in local.api_keys : service => key == null ? null : var.activate_apis[key]
+  }
 
-  project_id = var.project.id
-
-  activate_apis = var.activate_apis
+  project_id                 = coalesce(try(each.value.project_id, null), var.project.id)
+  service                    = each.key
+  disable_on_destroy         = coalesce(try(each.value.disable_on_destroy, null), true)
+  disable_dependent_services = coalesce(try(each.value.disable_dependent_services, null), true)
+  timeouts                   = try(each.value.timeouts, null)
 }
 
 
@@ -26,7 +35,7 @@ module "network" {
   vpc = merge(
     each.value.vpc,
     {
-      project_id = module.enable_apis.project_id
+      project_id = var.project.id
     }
   )
   subnets        = each.value.subnets
@@ -34,6 +43,8 @@ module "network" {
   ip_addresses   = each.value.ip_addresses
   nat_gws        = each.value.nat_gws
   firewall_rules = each.value.firewall_rules
+
+  depends_on = [module.enable_apis]
 }
 
 
@@ -661,6 +672,8 @@ module "vms" {
   reservation_affinity         = try(each.value.reservation_affinity, null)
   shielded_instance_config     = try(each.value.shielded_instance_config, null)
   timeouts                     = try(each.value.timeouts, null)
+
+  depends_on = [module.enable_apis]
 }
 
 /* pubsub */

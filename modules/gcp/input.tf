@@ -13,9 +13,20 @@ variable "gcs" {
 }
 
 variable "activate_apis" {
-  description = "What apis need to be activated in a gcp project"
-  type        = list(string)
+  description = "List of API service names or an object of per-API settings. Each service defaults to its object key."
+  type        = any
   default     = []
+  nullable    = false
+
+  validation {
+    condition = try(
+      can(keys(var.activate_apis)) ?
+      alltrue([for api in var.activate_apis : can(keys(api))]) :
+      alltrue([for service in var.activate_apis : service == tostring(service) && trimspace(service) != ""]),
+      false
+    )
+    error_message = "Set activate_apis to a list of service names or an object whose values are API configuration objects."
+  }
 }
 
 variable "k8s" {

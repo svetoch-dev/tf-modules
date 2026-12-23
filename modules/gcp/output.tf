@@ -6,10 +6,13 @@ output "vpcs" {
 }
 
 output "project" {
-  value = {
-    id     = module.enable_apis.project_id
-    region = var.project.region
-  }
+  value      = var.project
+  depends_on = [module.enable_apis]
+}
+
+output "apis" {
+  description = "Project service resources keyed by API service name"
+  value       = { for service, api in module.enable_apis : service => api.this }
 }
 
 output "subnets" {

@@ -130,20 +130,6 @@ The primary `network_config` and each `additional_network_interfaces` entry acce
 
 On an additional interface, use `access_config` instead of `public_ip` to supply an existing address. Omit both for a private interface.
 
-### Existing VM deployments
-
-The VM inherits all network interfaces from its template, including the primary public IP settings. If you already set `network_config.public_ip`, review the plan for template and VM replacements before applying.
-
-For existing static addresses, keep the current `network_tier` and move each reservation to its new Terraform state address before applying. For example, for a VM called `module.vm` and a reservation named `worker-ip`, run
-
-```sh
-terraform state mv 'module.vm.google_compute_address.public_ip["worker-ip"]' 'module.vm.module.public_ip["worker-ip"].google_compute_address.this'
-```
-
-Omit `image` in `modules/gcp/vm` or a `vms` entry to use the latest [Debian 13 image](https://docs.cloud.google.com/compute/docs/images) from `debian-cloud/debian-13`. To retain the previous default, set `image = { project = "rocky-linux-cloud", family = "rocky-linux-9-optimized-gcp" }`.
-
-`modules/gcp/vm` now uses this local module with the stable Google provider. It keeps the previous resource address (`module.template.google_compute_instance_template.tpl`) and generated name prefix. Run `terraform init` and review `terraform plan` after upgrading. The VM wrapper now forwards `labels`, which can trigger replacement if you already supplied them.
-
 ## Inputs
 
 | Name | Description | Type | Default |
