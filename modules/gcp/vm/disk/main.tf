@@ -23,14 +23,14 @@ resource "google_compute_disk" "main" {
   create_snapshot_before_destroy_prefix = var.create_snapshot_before_destroy_prefix
 
   dynamic "async_primary_disk" {
-    for_each = var.async_primary_disk[*]
+    for_each = var.async_primary_disk != null ? [var.async_primary_disk] : []
     content {
       disk = async_primary_disk.value.disk
     }
   }
 
   dynamic "disk_encryption_key" {
-    for_each = var.disk_encryption_key[*]
+    for_each = var.disk_encryption_key != null ? [var.disk_encryption_key] : []
     content {
       kms_key_self_link       = disk_encryption_key.value.kms_key_self_link
       kms_key_service_account = disk_encryption_key.value.kms_key_service_account
@@ -40,7 +40,7 @@ resource "google_compute_disk" "main" {
   }
 
   dynamic "source_image_encryption_key" {
-    for_each = var.source_image_encryption_key[*]
+    for_each = var.source_image_encryption_key != null ? [var.source_image_encryption_key] : []
     content {
       kms_key_self_link       = source_image_encryption_key.value.kms_key_self_link
       kms_key_service_account = source_image_encryption_key.value.kms_key_service_account
@@ -49,7 +49,7 @@ resource "google_compute_disk" "main" {
   }
 
   dynamic "source_snapshot_encryption_key" {
-    for_each = var.source_snapshot_encryption_key[*]
+    for_each = var.source_snapshot_encryption_key != null ? [var.source_snapshot_encryption_key] : []
     content {
       kms_key_self_link       = source_snapshot_encryption_key.value.kms_key_self_link
       kms_key_service_account = source_snapshot_encryption_key.value.kms_key_service_account
@@ -65,14 +65,14 @@ resource "google_compute_disk" "main" {
   }
 
   dynamic "params" {
-    for_each = var.params[*]
+    for_each = var.params != null ? [var.params] : []
     content {
       resource_manager_tags = params.value.resource_manager_tags
     }
   }
 
   dynamic "timeouts" {
-    for_each = var.timeouts[*]
+    for_each = var.timeouts != null ? [var.timeouts] : []
     content {
       create = timeouts.value.create
       delete = timeouts.value.delete

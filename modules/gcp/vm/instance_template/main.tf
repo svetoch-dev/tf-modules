@@ -40,7 +40,7 @@ resource "google_compute_instance_template" "this" {
       type                   = disk.value.type
 
       dynamic "disk_encryption_key" {
-        for_each = disk.value.disk_encryption_key[*]
+        for_each = disk.value.disk_encryption_key != null ? [disk.value.disk_encryption_key] : []
         content {
           kms_key_self_link       = disk_encryption_key.value.kms_key_self_link
           kms_key_service_account = disk_encryption_key.value.kms_key_service_account
@@ -48,7 +48,7 @@ resource "google_compute_instance_template" "this" {
       }
 
       dynamic "source_image_encryption_key" {
-        for_each = disk.value.source_image_encryption_key[*]
+        for_each = disk.value.source_image_encryption_key != null ? [disk.value.source_image_encryption_key] : []
         content {
           kms_key_self_link       = source_image_encryption_key.value.kms_key_self_link
           kms_key_service_account = source_image_encryption_key.value.kms_key_service_account
@@ -58,7 +58,7 @@ resource "google_compute_instance_template" "this" {
       }
 
       dynamic "source_snapshot_encryption_key" {
-        for_each = disk.value.source_snapshot_encryption_key[*]
+        for_each = disk.value.source_snapshot_encryption_key != null ? [disk.value.source_snapshot_encryption_key] : []
         content {
           kms_key_self_link       = source_snapshot_encryption_key.value.kms_key_self_link
           kms_key_service_account = source_snapshot_encryption_key.value.kms_key_service_account
@@ -108,7 +108,7 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "service_account" {
-    for_each = var.service_account[*]
+    for_each = var.service_account != null ? [var.service_account] : []
     content {
       email  = service_account.value.email
       scopes = service_account.value.scopes
@@ -116,7 +116,7 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "scheduling" {
-    for_each = var.scheduling[*]
+    for_each = var.scheduling != null ? [var.scheduling] : []
     content {
       automatic_restart           = scheduling.value.automatic_restart
       availability_domain         = scheduling.value.availability_domain
@@ -136,7 +136,7 @@ resource "google_compute_instance_template" "this" {
       }
 
       dynamic "max_run_duration" {
-        for_each = scheduling.value.max_run_duration[*]
+        for_each = scheduling.value.max_run_duration != null ? [scheduling.value.max_run_duration] : []
         content {
           nanos   = max_run_duration.value.nanos
           seconds = max_run_duration.value.seconds
@@ -153,7 +153,7 @@ resource "google_compute_instance_template" "this" {
       }
 
       dynamic "on_instance_stop_action" {
-        for_each = scheduling.value.on_instance_stop_action[*]
+        for_each = scheduling.value.on_instance_stop_action != null ? [scheduling.value.on_instance_stop_action] : []
         content {
           discard_local_ssd = on_instance_stop_action.value.discard_local_ssd
         }
@@ -162,7 +162,7 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "advanced_machine_features" {
-    for_each = var.advanced_machine_features[*]
+    for_each = var.advanced_machine_features != null ? [var.advanced_machine_features] : []
     content {
       enable_nested_virtualization = advanced_machine_features.value.enable_nested_virtualization
       enable_uefi_networking       = advanced_machine_features.value.enable_uefi_networking
@@ -174,7 +174,7 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "confidential_instance_config" {
-    for_each = var.confidential_instance_config[*]
+    for_each = var.confidential_instance_config != null ? [var.confidential_instance_config] : []
     content {
       confidential_instance_type  = confidential_instance_config.value.confidential_instance_type
       enable_confidential_compute = confidential_instance_config.value.enable_confidential_compute
@@ -190,19 +190,19 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "network_performance_config" {
-    for_each = var.network_performance_config[*]
+    for_each = var.network_performance_config != null ? [var.network_performance_config] : []
     content {
       total_egress_bandwidth_tier = network_performance_config.value.total_egress_bandwidth_tier
     }
   }
 
   dynamic "reservation_affinity" {
-    for_each = var.reservation_affinity[*]
+    for_each = var.reservation_affinity != null ? [var.reservation_affinity] : []
     content {
       type = reservation_affinity.value.type
 
       dynamic "specific_reservation" {
-        for_each = reservation_affinity.value.specific_reservation[*]
+        for_each = reservation_affinity.value.specific_reservation != null ? [reservation_affinity.value.specific_reservation] : []
         content {
           key    = specific_reservation.value.key
           values = specific_reservation.value.values
@@ -212,7 +212,7 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "shielded_instance_config" {
-    for_each = var.shielded_instance_config[*]
+    for_each = var.shielded_instance_config != null ? [var.shielded_instance_config] : []
     content {
       enable_integrity_monitoring = shielded_instance_config.value.enable_integrity_monitoring
       enable_secure_boot          = shielded_instance_config.value.enable_secure_boot
@@ -221,7 +221,7 @@ resource "google_compute_instance_template" "this" {
   }
 
   dynamic "timeouts" {
-    for_each = var.timeouts[*]
+    for_each = var.timeouts != null ? [var.timeouts] : []
     content {
       create = timeouts.value.create
       delete = timeouts.value.delete
