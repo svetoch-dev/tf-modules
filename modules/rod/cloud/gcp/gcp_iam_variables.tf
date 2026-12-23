@@ -103,43 +103,6 @@ locals {
         }
         generate_key = false
       },
-      thanos = {
-        description = "service account for thanos"
-        sa_iam_bindings = var.env.initial_start ? {} : {
-          "roles/iam.workloadIdentityUser" = [
-            "serviceAccount:${var.env.cloud.id}.svc.id.goog[prometheus/thanos]",
-          ]
-        }
-        generate_key = false
-      }
-      postgres = {
-        description = "service account for postgres-operator to store wal-e archiving"
-        roles = var.env.initial_start ? [] : [
-          "projects/${var.env.cloud.id}/roles/${local.custom_role_names.bucketList}"
-        ]
-        sa_iam_bindings = var.env.initial_start ? {} : {
-          "roles/iam.workloadIdentityUser" = concat(
-            [
-              "serviceAccount:${var.env.cloud.id}.svc.id.goog[postgres/postgres]",
-            ],
-            [
-              for app_name, app_obj in var.env.apps :
-              "serviceAccount:${var.env.cloud.id}.svc.id.goog[${app_obj.name}/postgres]"
-              if app_obj.postgres == true
-            ]
-          )
-        }
-        generate_key = false
-      }
-      grafana-loki = {
-        description = "service account for loki"
-        sa_iam_bindings = var.env.initial_start ? {} : {
-          "roles/iam.workloadIdentityUser" = [
-            "serviceAccount:${var.env.cloud.id}.svc.id.goog[loki/grafana-loki]",
-          ]
-        }
-        generate_key = false
-      }
       fluent = {
         description = "service account for fluent"
         roles = var.env.initial_start ? [] : [

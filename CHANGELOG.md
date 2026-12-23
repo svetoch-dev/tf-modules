@@ -1,3 +1,6 @@
+# v0.34.0
+[rod-v0.29.0](CHANGELOG_ROD.md#rod-v0290)
+
 # v0.33.0
 [gcp-v3.0.0-alpha-1.11](CHANGELOG_GCP.md#gcp-v300-alpha)
 
@@ -14,7 +17,6 @@
 [rod-v0.27.0](CHANGELOG_ROD.md#rod-v0270)
 
 # v0.28.0
-
 [github-v0.4.2](CHANGELOG_GITHUB.md#github-v042)
 [rod-v0.26.0](CHANGELOG_ROD.md#rod-v0260)
 
