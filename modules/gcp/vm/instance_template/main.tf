@@ -1,5 +1,4 @@
-# Keep the resource address used by existing VM deployments.
-resource "google_compute_instance_template" "tpl" {
+resource "google_compute_instance_template" "this" {
   name                       = var.name
   name_prefix                = var.name_prefix
   project                    = var.project_id
