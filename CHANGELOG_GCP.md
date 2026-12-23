@@ -30,7 +30,7 @@
 
 Features:
 * Added [`modules/gcp/identity_platform`](modules/gcp/identity_platform/README.md) with all configurable `google_identity_platform_config` settings supported by Google provider 6.40.0.
-* Added an optional `identity_platform` input and a sensitive output of the same name to `modules/gcp`. Omit the input to leave Identity Platform unmanaged. See [adopting an existing configuration](upgrade/gcp-v3.0.0.md#identity-platform).
+* Added an optional `identity_platform` input and a sensitive output of the same name to `modules/gcp`. Omit the input to leave Identity Platform unmanaged.
 
 ## gcp-v3.0.0-alpha-1.10
 
