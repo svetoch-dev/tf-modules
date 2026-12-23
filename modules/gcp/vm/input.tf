@@ -69,11 +69,6 @@ variable "network_config" {
     }
   )
   nullable = false
-
-  validation {
-    condition     = var.network_config.public_ip == null ? true : var.network_config.public_ip.ephemeral != (var.network_config.public_ip.static != null)
-    error_message = "For network_config.public_ip, set either ephemeral = true or static with an address name."
-  }
 }
 
 variable "zone" {
@@ -409,22 +404,6 @@ variable "additional_network_interfaces" {
   )
   default  = []
   nullable = false
-
-  validation {
-    condition = alltrue([
-      for nic in var.additional_network_interfaces : nic.public_ip == null ? true : (
-        nic.public_ip.ephemeral != (nic.public_ip.static != null)
-      )
-    ])
-    error_message = "For each additional interface with public_ip, set either ephemeral = true or static with an address name."
-  }
-
-  validation {
-    condition = alltrue([
-      for nic in var.additional_network_interfaces : nic.public_ip == null || length(nic.access_config) == 0
-    ])
-    error_message = "Use either public_ip or access_config on each additional network interface."
-  }
 }
 
 variable "scheduling" {
