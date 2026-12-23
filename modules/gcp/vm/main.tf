@@ -90,6 +90,7 @@ module "template" {
     instance_termination_action = local.spot ? coalesce(var.scheduling.instance_termination_action, "STOP") : var.scheduling.instance_termination_action
     on_host_maintenance         = coalesce(var.scheduling.on_host_maintenance, local.spot ? "TERMINATE" : "MIGRATE")
     provisioning_model          = local.spot ? "SPOT" : var.scheduling.provisioning_model
+    preemptible                 = local.spot
   })
 }
 
