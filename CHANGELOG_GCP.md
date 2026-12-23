@@ -6,6 +6,7 @@
 
 * `modules/gcp/vm` now creates each additional disk through a separate module instance. Move existing disk state before applying to avoid replacing disks.
 * VMs now inherit all network interfaces from the template. Moving `network_config.public_ip` into the template can trigger replacement of existing templates and VMs.
+* VM static public IPs now use [`network/ip_address`](modules/gcp/network/ip_address/README.md). [Move existing reservations in Terraform state](modules/gcp/vm/instance_template/README.md#existing-vm-deployments) and keep their current network tier to avoid replacement.
 
 ### Changed defaults
 
@@ -19,6 +20,7 @@
 * Switched `modules/gcp/vm` to the local module while keeping the existing template resource address. VM labels now reach the template. Review the plan for replacements if you already supply labels.
 * Exposed [instance template settings](modules/gcp/vm/instance_template/README.md#template-settings-on-a-vm) on `modules/gcp/vm` and `modules/gcp`'s `vms` entries. VMs keep the existing `disk` and `additional_disks` inputs and the machine, confidential computing and network performance defaults.
 * Added `additional_network_interfaces` to VMs. The primary interface uses `network_config` and extra interfaces follow in list order.
+* Added [`public_ip` on additional VM interfaces](modules/gcp/vm/instance_template/README.md#public-ips-on-vm-interfaces). Primary and additional interfaces support `static.address`, `static.labels`, and `static.timeouts`. Each reservation uses the interface's network tier.
 
 ## gcp-v3.0.0-alpha-1.11
 

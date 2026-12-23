@@ -1,12 +1,14 @@
 locals {
-  public_ip        = var.network_config.public_ip
-  create_static_ip = local.public_ip == null ? false : !local.public_ip.ephemeral
-  primary_access_config = [
-    for ip in local.public_ip[*] : {
-      nat_ip       = ip.ephemeral ? null : google_compute_address.public_ip[ip.static.name].address
-      network_tier = ip.network_tier
-    }
-  ]
+  network_interfaces = concat(
+    [
+      {
+        subnetwork    = var.network_config.subnet
+        public_ip     = var.network_config.public_ip
+        access_config = []
+      }
+    ],
+    var.additional_network_interfaces
+  )
 
   create_service_account = var.service_account == null ? false : var.service_account.name != null && var.service_account.email == null
 
@@ -63,15 +65,20 @@ module "template" {
     ]
   )
 
-  network_interfaces = concat(
-    [
+  network_interfaces = [
+    for nic in local.network_interfaces :
+    merge(
+      nic,
       {
-        subnetwork    = var.network_config.subnet
-        access_config = local.primary_access_config
+        access_config = nic.public_ip == null ? nic.access_config : [
+          {
+            nat_ip       = nic.public_ip.ephemeral ? null : module.public_ip[nic.public_ip.static.name].this.address
+            network_tier = nic.public_ip.network_tier
+          }
+        ]
       }
-    ],
-    var.additional_network_interfaces
-  )
+    )
+  ]
 
   service_account = var.service_account == null ? null : {
     email  = local.create_service_account ? module.service_account[0].service_account.email : var.service_account.email
@@ -103,13 +110,21 @@ resource "google_compute_instance_from_template" "this" {
   source_instance_template = nonsensitive(module.template.this.self_link)
 }
 
-resource "google_compute_address" "public_ip" {
-  for_each = local.create_static_ip == false ? {} : {
-    "${local.public_ip.static.name}" = local.public_ip.static
+module "public_ip" {
+  source = "../network/ip_address"
+  for_each = {
+    for nic in local.network_interfaces : nic.public_ip.static.name => nic.public_ip
+    if try(nic.public_ip.static, null) != null
   }
-  name        = each.value.name
-  region      = replace(var.zone, "/-[a-z]$/", "")
-  description = each.value.description
+
+  name         = each.key
+  project_id   = var.project.id
+  region       = replace(var.zone, "/-[a-z]$/", "")
+  description  = each.value.static.description
+  address      = each.value.static.address
+  network_tier = each.value.network_tier
+  labels       = each.value.static.labels
+  timeouts     = each.value.static.timeouts
 }
 
 resource "google_compute_instance_iam_binding" "this" {

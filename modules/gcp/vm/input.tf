@@ -45,11 +45,23 @@ variable "network_config" {
                 {
                   name        = string,
                   description = optional(string, ""),
+                  address     = optional(string),
+                  labels = optional(
+                    map(string)
+                  ),
+                  timeouts = optional(
+                    object(
+                      {
+                        create = optional(string),
+                        update = optional(string),
+                        delete = optional(string),
+                      }
+                    )
+                  ),
                 }
               )
             ),
-            ephemeral = optional(bool, false),
-            #One of PREMIUM, STANDARD or FIXED_STANDARD.
+            ephemeral    = optional(bool, false),
             network_tier = optional(string, "STANDARD"),
           }
         )
@@ -57,6 +69,11 @@ variable "network_config" {
     }
   )
   nullable = false
+
+  validation {
+    condition     = var.network_config.public_ip == null ? true : var.network_config.public_ip.ephemeral != (var.network_config.public_ip.static != null)
+    error_message = "For network_config.public_ip, set either ephemeral = true or static with an address name."
+  }
 }
 
 variable "zone" {
@@ -313,7 +330,7 @@ variable "resource_policies" {
 }
 
 variable "additional_network_interfaces" {
-  description = "Network interfaces to attach after the primary network_config interface in list order"
+  description = "Interfaces attached after the primary interface in list order. Use public_ip for VM-managed external IPv4 addresses or access_config for explicit settings."
   type = list(
     object(
       {
@@ -326,6 +343,35 @@ variable "additional_network_interfaces" {
         stack_type                  = optional(string),
         subnetwork                  = optional(string),
         subnetwork_project          = optional(string),
+        public_ip = optional(
+          object(
+            {
+              static = optional(
+                object(
+                  {
+                    name        = string,
+                    description = optional(string, ""),
+                    address     = optional(string),
+                    labels = optional(
+                      map(string)
+                    ),
+                    timeouts = optional(
+                      object(
+                        {
+                          create = optional(string),
+                          update = optional(string),
+                          delete = optional(string),
+                        }
+                      )
+                    ),
+                  }
+                )
+              ),
+              ephemeral    = optional(bool, false),
+              network_tier = optional(string, "STANDARD"),
+            }
+          )
+        ),
         access_config = optional(
           list(
             object(
@@ -363,6 +409,22 @@ variable "additional_network_interfaces" {
   )
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for nic in var.additional_network_interfaces : nic.public_ip == null ? true : (
+        nic.public_ip.ephemeral != (nic.public_ip.static != null)
+      )
+    ])
+    error_message = "For each additional interface with public_ip, set either ephemeral = true or static with an address name."
+  }
+
+  validation {
+    condition = alltrue([
+      for nic in var.additional_network_interfaces : nic.public_ip == null || length(nic.access_config) == 0
+    ])
+    error_message = "Use either public_ip or access_config on each additional network interface."
+  }
 }
 
 variable "scheduling" {
