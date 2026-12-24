@@ -114,9 +114,8 @@ resource "google_compute_instance_from_template" "this" {
       dynamic "access_config" {
         for_each = nic.value.public_ip != null ? [nic.value.public_ip] : []
         content {
-          nat_ip                 = access_config.value.ephemeral ? null : module.public_ip[access_config.value.static.name].this.address
-          network_tier           = access_config.value.network_tier
-          public_ptr_domain_name = ""
+          nat_ip       = access_config.value.ephemeral ? null : module.public_ip[access_config.value.static.name].this.address
+          network_tier = access_config.value.network_tier
         }
       }
 
