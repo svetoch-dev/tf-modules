@@ -33,10 +33,19 @@ variable "disk" {
 }
 
 variable "network_config" {
-  description = "Primary VM interface subnet and optional public IP"
+  description = "Primary VM network interface. Use subnet for the subnet name or self-link and public_ip for external IPv4."
   type = object(
     {
-      subnet = string,
+      internal_ipv6_prefix_length = optional(number),
+      ipv6_address                = optional(string),
+      network                     = optional(string),
+      network_attachment          = optional(string),
+      network_ip                  = optional(string),
+      nic_type                    = optional(string),
+      queue_count                 = optional(number),
+      stack_type                  = optional(string),
+      subnet                      = optional(string),
+      subnetwork_project          = optional(string),
       public_ip = optional(
         object(
           {
@@ -65,6 +74,31 @@ variable "network_config" {
             network_tier = optional(string, "STANDARD"),
           }
         )
+      ),
+      alias_ip_range = optional(
+        list(
+          object(
+            {
+              ip_cidr_range         = string,
+              subnetwork_range_name = optional(string),
+            }
+          )
+        ),
+        []
+      ),
+      ipv6_access_config = optional(
+        list(
+          object(
+            {
+              external_ipv6               = optional(string),
+              external_ipv6_prefix_length = optional(string),
+              name                        = optional(string),
+              network_tier                = string,
+              public_ptr_domain_name      = optional(string),
+            }
+          )
+        ),
+        []
       ),
     }
   )
@@ -325,18 +359,19 @@ variable "resource_policies" {
 }
 
 variable "additional_network_interfaces" {
-  description = "Interfaces attached after the primary interface in list order. Use public_ip for VM-managed external IPv4 addresses or access_config for explicit settings."
+  description = "Interfaces attached after the primary interface in list order. Use subnet for the subnet name or self-link and public_ip for external IPv4."
   type = list(
     object(
       {
         internal_ipv6_prefix_length = optional(number),
         ipv6_address                = optional(string),
         network                     = optional(string),
+        network_attachment          = optional(string),
         network_ip                  = optional(string),
         nic_type                    = optional(string),
         queue_count                 = optional(number),
         stack_type                  = optional(string),
-        subnetwork                  = optional(string),
+        subnet                      = optional(string),
         subnetwork_project          = optional(string),
         public_ip = optional(
           object(
@@ -367,17 +402,6 @@ variable "additional_network_interfaces" {
             }
           )
         ),
-        access_config = optional(
-          list(
-            object(
-              {
-                nat_ip       = optional(string),
-                network_tier = optional(string),
-              }
-            )
-          ),
-          []
-        ),
         alias_ip_range = optional(
           list(
             object(
@@ -393,7 +417,11 @@ variable "additional_network_interfaces" {
           list(
             object(
               {
-                network_tier = string,
+                external_ipv6               = optional(string),
+                external_ipv6_prefix_length = optional(string),
+                name                        = optional(string),
+                network_tier                = string,
+                public_ptr_domain_name      = optional(string),
               }
             )
           ),
